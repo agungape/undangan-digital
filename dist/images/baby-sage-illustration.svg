@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <rect width="600" height="800" fill="#F8FAF7"/>
+  <defs>
+    <radialGradient id="sageGlow" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#E1EDE2" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#F8FAF7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC49B"/>
+      <stop offset="100%" stop-color="#9B7448"/>
+    </linearGradient>
+    <linearGradient id="sageBloom" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B9CEBD"/>
+      <stop offset="100%" stop-color="#6E8B74"/>
+    </linearGradient>
+  </defs>
+  <circle cx="300" cy="400" r="260" fill="url(#sageGlow)"/>
+  <circle cx="300" cy="400" r="220" stroke="url(#goldLeaf)" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.6"/>
+  <!-- Crescent & Star -->
+  <path d="M325 145 C290 150, 268 182, 276 218 C285 254, 325 272, 360 254 C326 258, 300 236, 298 202 C296 172, 308 154, 325 145 Z" fill="url(#goldLeaf)"/>
+  <path d="M362 175 L366 185 L376 189 L366 193 L362 203 L358 193 L348 189 L358 185 Z" fill="url(#goldLeaf)"/>
+  <!-- Cozy neutral cradle -->
+  <path d="M165 445 C165 555, 225 605, 300 605 C375 605, 435 555, 435 445 Z" fill="#FFFFFF" stroke="#C69C6D" stroke-width="2"/>
+  <ellipse cx="300" cy="435" rx="95" ry="62" fill="#EEF4EE" stroke="#B9CEBD" stroke-width="2"/>
+  <circle cx="300" cy="368" r="46" fill="#FCE7DA"/>
+  <path d="M254 362 C254 326, 346 326, 346 362 C332 348, 268 348, 254 362 Z" fill="#89A88F"/>
+  <circle cx="300" cy="324" r="10" fill="#D3E0D5"/>
+  <path d="M279 372 Q286 377 293 372" stroke="#5A4B45" stroke-width="2" stroke-linecap="round"/>
+  <path d="M307 372 Q314 377 321 372" stroke="#5A4B45" stroke-width="2" stroke-linecap="round"/>
+  <path d="M294 388 Q300 393 306 388" stroke="#C98784" stroke-width="2" stroke-linecap="round"/>
+  <!-- Botanical Olive & Sage Wreath -->
+  <g opacity="0.9">
+    <ellipse cx="160" cy="445" rx="34" ry="13" transform="rotate(-32 160 445)" fill="#83A189" opacity="0.6"/>
+    <ellipse cx="440" cy="445" rx="34" ry="13" transform="rotate(32 440 445)" fill="#83A189" opacity="0.6"/>
+    <circle cx="178" cy="500" r="30" fill="#E8F0E9"/>
+    <circle cx="178" cy="500" r="18" fill="url(#sageBloom)" opacity="0.85"/>
+    <circle cx="422" cy="500" r="30" fill="#E8F0E9"/>
+    <circle cx="422" cy="500" r="18" fill="url(#sageBloom)" opacity="0.85"/>
+    <circle cx="300" cy="610" r="28" fill="#E8F0E9"/>
+    <circle cx="300" cy="610" r="16" fill="#C69C6D" opacity="0.75"/>
+  </g>
+</svg>

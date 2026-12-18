@@ -8,10 +8,23 @@ import { DoaGallerySection } from './components/DoaGallerySection';
 import { EventScheduleSection } from './components/EventScheduleSection';
 import { FloatingAudioControl } from './components/FloatingNavAndAudio';
 import { GallerySection } from './components/GallerySection';
+import { PreviewThemeBar } from './components/PreviewThemeBar';
 import { RsvpWishesSection } from './components/RsvpWishesSection';
-import { THEME_PRESETS } from './data/themes';
+import { ThemeCatalogPage } from './components/ThemeCatalogPage';
+import { THEME_PRESETS, ThemeId } from './data/themes';
 import { InvitationData, PageTransitionStyle, RsvpWish } from './types/invitation';
 import { ambientMusic } from './utils/audioPlayer';
+import {
+  deleteServerWish,
+  fetchServerState,
+  incrementServerAamiin,
+  resetServerWishes,
+  SaveSyncStatus,
+  saveServerSettings,
+  ServerConnectionStatus,
+  submitServerWish,
+  verifyServerPin,
+} from './utils/serverSync';
 import {
   getUrlState,
   loadAamiinCount,
@@ -109,7 +122,18 @@ export const App: React.FC = () => {
   const [wishes, setWishes] = useState<RsvpWish[]>(() => loadWishes());
   const [aamiinCount, setAamiinCount] = useState<number>(() => loadAamiinCount());
 
+  const [serverStatus, setServerStatus] = useState<ServerConnectionStatus>('checking');
+  const [saveSyncStatus, setSaveSyncStatus] = useState<SaveSyncStatus>('idle');
+  const [hasServerPin, setHasServerPin] = useState<boolean>(false);
+
+  const activeAdminPinRef = useRef<string>('');
+  const latestDataRef = useRef<InvitationData>(data);
+  const saveDebounceTimerRef = useRef<number | null>(null);
+
   const [isAdminPage, setIsAdminPage] = useState<boolean>(initialUrl.isAdmin);
+  const [isCatalogPage, setIsCatalogPage] = useState<boolean>(initialUrl.isCatalog);
+  const [previewThemeId, setPreviewThemeId] = useState<ThemeId | null>(initialUrl.previewThemeId);
+  const [isPreviewMode, setIsPreviewMode] = useState<boolean>(initialUrl.isPreviewMode);
   const [guestName, setGuestName] = useState<string>(initialUrl.guestName);
   const [sessionLabel, setSessionLabel] = useState<string>(initialUrl.sessionLabel);
 
@@ -136,29 +160,56 @@ export const App: React.FC = () => {
     blocked: boolean;
   } | null>(null);
 
-  const activeTheme = THEME_PRESETS[data.appearance.themeId] ?? THEME_PRESETS.rose;
-  const isPeel = data.appearance.transitionStyle === 'book-turn';
+  const defaultIllustrationUrls = useMemo(
+    () => new Set(Object.values(THEME_PRESETS).map((t) => t.defaultIllustration)),
+    []
+  );
+
+  const displayData = useMemo<InvitationData>(() => {
+    if (!isPreviewMode) return data;
+    const targetThemeId = previewThemeId ?? data.appearance.themeId;
+    const targetTheme = THEME_PRESETS[targetThemeId] ?? THEME_PRESETS.ivory;
+    const isBuiltInIllustration =
+      defaultIllustrationUrls.has(data.baby.photoUrl) ||
+      data.baby.photoUrl.startsWith('/images/baby-');
+
+    return {
+      ...data,
+      appearance: {
+        ...data.appearance,
+        themeId: targetThemeId,
+        showFooterAdminLink: false,
+      },
+      baby: {
+        ...data.baby,
+        photoUrl: isBuiltInIllustration ? targetTheme.defaultIllustration : data.baby.photoUrl,
+      },
+    };
+  }, [data, defaultIllustrationUrls, isPreviewMode, previewThemeId]);
+
+  const activeTheme = THEME_PRESETS[displayData.appearance.themeId] ?? THEME_PRESETS.ivory;
+  const isPeel = displayData.appearance.transitionStyle === 'book-turn';
 
   const activePages = useMemo<PageDef[]>(() => {
     const pages: PageDef[] = [
       { id: 'profil', label: 'Profil' },
       { id: 'acara', label: 'Waktu & Lokasi' },
     ];
-    if (data.features.showDoa) {
+    if (displayData.features.showDoa) {
       pages.push({ id: 'doa', label: 'Doa Keberkahan' });
     }
-    if (data.features.showGallery && data.gallery.length > 0) {
+    if (displayData.features.showGallery && displayData.gallery.length > 0) {
       pages.push({ id: 'galeri', label: 'Galeri Momen' });
     }
-    if (data.features.showRsvp) {
+    if (displayData.features.showRsvp) {
       pages.push({ id: 'rsvp', label: 'RSVP & Ucapan' });
     }
     pages.push({
       id: 'kado',
-      label: data.gift.enabled ? 'Tanda Kasih' : 'Penutup',
+      label: displayData.gift.enabled ? 'Tanda Kasih' : 'Penutup',
     });
     return pages;
-  }, [data.features, data.gallery.length, data.gift.enabled]);
+  }, [displayData.features, displayData.gallery.length, displayData.gift.enabled]);
 
   const safeActiveIndex = Math.min(activeIndex, Math.max(0, activePages.length - 1));
 
@@ -168,13 +219,63 @@ export const App: React.FC = () => {
   );
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', data.appearance.themeId);
-  }, [data.appearance.themeId]);
+    latestDataRef.current = data;
+  }, [data]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const hydrateFromServer = async () => {
+      const res = await fetchServerState();
+      if (cancelled) return;
+
+      setServerStatus(res.status);
+      setHasServerPin(res.hasAdminPin);
+
+      if (res.status === 'connected') {
+        if (res.hasServerData && res.data) {
+          latestDataRef.current = res.data;
+          setData(res.data);
+          saveInvitationData(res.data);
+        }
+
+        if (res.hasServerData || res.wishes.length > 0) {
+          setWishes(res.wishes);
+          saveWishes(res.wishes);
+        }
+
+        if (res.aamiinInitialized && res.aamiinCount !== null) {
+          setAamiinCount(res.aamiinCount);
+          saveAamiinCount(res.aamiinCount);
+        }
+
+        setSaveSyncStatus(res.hasServerData ? 'saved' : 'idle');
+      } else {
+        setSaveSyncStatus('local');
+      }
+    };
+
+    void hydrateFromServer();
+
+    return () => {
+      cancelled = true;
+      if (saveDebounceTimerRef.current) {
+        window.clearTimeout(saveDebounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', displayData.appearance.themeId);
+  }, [displayData.appearance.themeId]);
 
   useEffect(() => {
     const onPopState = () => {
       const next = getUrlState();
       setIsAdminPage(next.isAdmin);
+      setIsCatalogPage(next.isCatalog);
+      setPreviewThemeId(next.previewThemeId);
+      setIsPreviewMode(next.isPreviewMode);
       setGuestName(next.guestName);
       setSessionLabel(next.sessionLabel);
     };
@@ -184,27 +285,29 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.title = isAdminPage
-      ? `Admin Undangan — ${data.baby.fullName}`
-      : `Undangan Aqiqah — ${data.baby.fullName}`;
-  }, [data.baby.fullName, isAdminPage]);
+      ? `Admin Undangan — ${displayData.baby.fullName}`
+      : isCatalogPage
+        ? `Katalog Tema Undangan Aqiqah — ${displayData.baby.nickname}`
+        : `Undangan Aqiqah — ${displayData.baby.fullName}`;
+  }, [displayData.baby.fullName, displayData.baby.nickname, isAdminPage, isCatalogPage]);
 
   useEffect(() => {
     ambientMusic.configure({
-      sourceType: data.music.sourceType,
-      presetId: data.music.presetId,
-      customUrl: data.music.customAudioUrl || '',
+      sourceType: displayData.music.sourceType,
+      presetId: displayData.music.presetId,
+      customUrl: displayData.music.customAudioUrl || '',
     });
-  }, [data.music.sourceType, data.music.presetId, data.music.customAudioUrl]);
+  }, [displayData.music.sourceType, displayData.music.presetId, displayData.music.customAudioUrl]);
 
   useEffect(() => {
-    if (isAdminPage && ambientMusic.isPlaying) {
+    if ((isAdminPage || isCatalogPage) && ambientMusic.isPlaying) {
       ambientMusic.pause();
       setIsMusicPlaying(false);
     }
-  }, [isAdminPage]);
+  }, [isAdminPage, isCatalogPage]);
 
   useEffect(() => {
-    if (isAdminPage) {
+    if (isAdminPage || isCatalogPage) {
       document.body.style.overflow = '';
       return;
     }
@@ -212,7 +315,7 @@ export const App: React.FC = () => {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isAdminPage]);
+  }, [isAdminPage, isCatalogPage]);
 
   const switchPage = useCallback(
     (targetIdx: number) => {
@@ -397,43 +500,239 @@ export const App: React.FC = () => {
     setIsMusicPlaying(playing);
   };
 
+  const persistSettingsToServer = useCallback(
+    async (
+      targetData: InvitationData,
+      pinAction: 'keep' | 'set' | 'clear' = 'keep',
+      newPin?: string
+    ): Promise<{ ok: boolean; error?: string }> => {
+      setSaveSyncStatus('saving');
+      const res = await saveServerSettings({
+        data: targetData,
+        adminPin: activeAdminPinRef.current,
+        pinAction,
+        newPin,
+        seedAamiin: aamiinCount,
+      });
+
+      if (res.ok) {
+        setSaveSyncStatus('saved');
+        if (typeof res.hasAdminPin === 'boolean') {
+          setHasServerPin(res.hasAdminPin);
+        }
+        if (pinAction === 'set') {
+          activeAdminPinRef.current = (newPin ?? '').trim();
+        } else if (pinAction === 'clear') {
+          activeAdminPinRef.current = '';
+        }
+        return { ok: true };
+      }
+
+      if (res.unauthorized) {
+        setSaveSyncStatus('error');
+        setHasServerPin(true);
+        return { ok: false, error: res.error || 'Sesi PIN Admin perlu dibuka ulang.' };
+      }
+
+      if (res.offline) {
+        setSaveSyncStatus('local');
+        return { ok: false, error: res.error };
+      }
+
+      setSaveSyncStatus('error');
+      return { ok: false, error: res.error || 'Gagal menyimpan ke database server.' };
+    },
+    [aamiinCount]
+  );
+
   const handleChangeData = (next: InvitationData) => {
+    latestDataRef.current = next;
     setData(next);
     saveInvitationData(next);
+
+    if (serverStatus === 'connected') {
+      if (saveDebounceTimerRef.current) {
+        window.clearTimeout(saveDebounceTimerRef.current);
+      }
+      setSaveSyncStatus('saving');
+      saveDebounceTimerRef.current = window.setTimeout(() => {
+        void persistSettingsToServer(latestDataRef.current, 'keep');
+      }, 650);
+    } else if (serverStatus !== 'checking') {
+      setSaveSyncStatus('local');
+    }
+  };
+
+  const handleSaveNow = async (): Promise<boolean> => {
+    if (saveDebounceTimerRef.current) {
+      window.clearTimeout(saveDebounceTimerRef.current);
+      saveDebounceTimerRef.current = null;
+    }
+    if (serverStatus !== 'connected') return false;
+    const res = await persistSettingsToServer(latestDataRef.current, 'keep');
+    return res.ok;
+  };
+
+  const handleVerifyAdminPin = async (pin: string): Promise<{ ok: boolean; error?: string }> => {
+    if (serverStatus === 'connected') {
+      const res = await verifyServerPin(pin);
+      if (res.ok && res.valid) {
+        activeAdminPinRef.current = pin.trim();
+        return { ok: true };
+      }
+      return { ok: false, error: res.error || 'PIN tidak sesuai. Coba lagi.' };
+    }
+
+    if (pin === data.appearance.adminPin) {
+      return { ok: true };
+    }
+    return { ok: false, error: 'PIN tidak sesuai. Coba lagi.' };
+  };
+
+  const handleUpdateAdminPin = async (newPin: string): Promise<{ ok: boolean; error?: string }> => {
+    const cleanPin = newPin.trim();
+    if (saveDebounceTimerRef.current) {
+      window.clearTimeout(saveDebounceTimerRef.current);
+      saveDebounceTimerRef.current = null;
+    }
+
+    if (serverStatus === 'connected') {
+      return persistSettingsToServer(
+        latestDataRef.current,
+        cleanPin ? 'set' : 'clear',
+        cleanPin
+      );
+    }
+
+    handleChangeData({
+      ...latestDataRef.current,
+      appearance: { ...latestDataRef.current.appearance, adminPin: cleanPin },
+    });
+    return { ok: true };
   };
 
   const handleResetData = () => {
+    if (saveDebounceTimerRef.current) {
+      window.clearTimeout(saveDebounceTimerRef.current);
+      saveDebounceTimerRef.current = null;
+    }
     const restored = resetInvitationData();
+    latestDataRef.current = restored;
     setData(restored);
+    if (serverStatus === 'connected') {
+      void persistSettingsToServer(restored, 'keep');
+    }
   };
 
   const handleAddWish = (wish: RsvpWish) => {
-    const next = [wish, ...wishes];
-    setWishes(next);
-    saveWishes(next);
+    const optimistic = [wish, ...wishes];
+    setWishes(optimistic);
+
+    if (isPreviewMode) {
+      return;
+    }
+
+    saveWishes(optimistic);
+
+    if (serverStatus === 'connected') {
+      void submitServerWish(wish).then((res) => {
+        if (res.ok && Array.isArray(res.wishes)) {
+          setWishes(res.wishes);
+          saveWishes(res.wishes);
+        }
+      });
+    }
   };
 
   const handleDeleteWish = (id: string) => {
-    const next = wishes.filter((w) => w.id !== id);
-    setWishes(next);
-    saveWishes(next);
+    const optimistic = wishes.filter((w) => w.id !== id);
+    setWishes(optimistic);
+    saveWishes(optimistic);
+
+    if (serverStatus === 'connected') {
+      void deleteServerWish(id, activeAdminPinRef.current).then((res) => {
+        if (res.ok && Array.isArray(res.wishes)) {
+          setWishes(res.wishes);
+          saveWishes(res.wishes);
+        }
+      });
+    }
   };
 
   const handleResetWishes = () => {
     const restored = resetWishes();
     setWishes(restored);
+
+    if (serverStatus === 'connected') {
+      void resetServerWishes(restored, activeAdminPinRef.current).then((res) => {
+        if (res.ok && Array.isArray(res.wishes)) {
+          setWishes(res.wishes);
+          saveWishes(res.wishes);
+        }
+      });
+    }
   };
 
   const handleTapAamiin = () => {
-    const next = aamiinCount + 1;
-    setAamiinCount(next);
-    saveAamiinCount(next);
+    const prevCount = aamiinCount;
+    const optimistic = prevCount + 1;
+    setAamiinCount(optimistic);
+
+    if (isPreviewMode) {
+      return;
+    }
+
+    saveAamiinCount(optimistic);
+
+    if (serverStatus === 'connected') {
+      void incrementServerAamiin(prevCount).then((res) => {
+        if (res.ok && typeof res.aamiinCount === 'number') {
+          setAamiinCount(res.aamiinCount);
+          saveAamiinCount(res.aamiinCount);
+        }
+      });
+    }
   };
 
   const navigateToAdmin = () => {
     window.history.pushState({}, '', '/admin');
     setIsAdminPage(true);
+    setIsCatalogPage(false);
+    setIsPreviewMode(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateToCatalog = () => {
+    window.history.pushState({}, '', '/katalog');
+    setIsAdminPage(false);
+    setIsCatalogPage(true);
+    setIsPreviewMode(false);
+    setIsDoorsOpening(false);
+    setIsOpened(false);
+    setExitingIndex(null);
+    setActiveIndex(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenThemePreview = (themeId: ThemeId, resetCover = true) => {
+    const url = new URL(window.location.origin + '/');
+    if (guestName) url.searchParams.set('to', guestName);
+    url.searchParams.set('tema', themeId);
+    url.searchParams.set('preview', '1');
+    if (resetCover) {
+      window.history.pushState({}, '', url.pathname + url.search);
+      setIsDoorsOpening(false);
+      setIsOpened(false);
+      setExitingIndex(null);
+      setActiveIndex(0);
+      window.scrollTo({ top: 0 });
+    } else {
+      window.history.replaceState({}, '', url.pathname + url.search);
+    }
+    setIsAdminPage(false);
+    setIsCatalogPage(false);
+    setPreviewThemeId(themeId);
+    setIsPreviewMode(true);
   };
 
   const navigateToInvitation = (previewGuest?: string) => {
@@ -446,6 +745,9 @@ export const App: React.FC = () => {
     }
     window.history.pushState({}, '', url.pathname + url.search);
     setIsAdminPage(false);
+    setIsCatalogPage(false);
+    setIsPreviewMode(false);
+    setPreviewThemeId(null);
     setIsDoorsOpening(false);
     setIsOpened(false);
     setExitingIndex(null);
@@ -458,6 +760,13 @@ export const App: React.FC = () => {
       <AdminPage
         data={data}
         wishes={wishes}
+        serverStatus={serverStatus}
+        saveSyncStatus={saveSyncStatus}
+        hasServerPin={hasServerPin}
+        getAdminPin={() => activeAdminPinRef.current}
+        onVerifyPin={handleVerifyAdminPin}
+        onUpdatePin={handleUpdateAdminPin}
+        onSaveNow={handleSaveNow}
         onChangeData={handleChangeData}
         onResetData={handleResetData}
         onDeleteWish={handleDeleteWish}
@@ -467,26 +776,36 @@ export const App: React.FC = () => {
     );
   }
 
+  if (isCatalogPage) {
+    return (
+      <ThemeCatalogPage
+        data={data}
+        currentServerThemeId={data.appearance.themeId}
+        onOpenTheme={(themeId) => handleOpenThemePreview(themeId, true)}
+      />
+    );
+  }
+
   const renderPageContent = (page: PageDef) => {
     switch (page.id) {
       case 'profil':
-        return <BabyProfileSection data={data} guestName={guestName} />;
+        return <BabyProfileSection data={displayData} guestName={guestName} />;
       case 'acara':
-        return <EventScheduleSection data={data} />;
+        return <EventScheduleSection data={displayData} />;
       case 'doa':
         return (
           <DoaGallerySection
-            data={data}
+            data={displayData}
             aamiinCount={aamiinCount}
             onTapAamiin={handleTapAamiin}
           />
         );
       case 'galeri':
-        return <GallerySection babyNickname={data.baby.nickname} items={data.gallery} />;
+        return <GallerySection babyNickname={displayData.baby.nickname} items={displayData.gallery} />;
       case 'rsvp':
         return (
           <RsvpWishesSection
-            babyNickname={data.baby.nickname}
+            babyNickname={displayData.baby.nickname}
             initialGuestName={guestName}
             confettiColors={activeTheme.confettiColors}
             wishes={wishes}
@@ -494,7 +813,12 @@ export const App: React.FC = () => {
           />
         );
       case 'kado':
-        return <DigitalGiftSection data={data} onNavigateToAdmin={navigateToAdmin} />;
+        return (
+          <DigitalGiftSection
+            data={displayData}
+            onNavigateToAdmin={isPreviewMode ? undefined : navigateToAdmin}
+          />
+        );
     }
   };
 
@@ -527,7 +851,7 @@ export const App: React.FC = () => {
     const hasOwnOpaqueGround = Boolean(exitingPage);
     const classicAnim =
       !isPeel && exitingPage
-        ? getStageAnimClass(data.appearance.transitionStyle, role, transitionDir)
+        ? getStageAnimClass(displayData.appearance.transitionStyle, role, transitionDir)
         : '';
 
     const peelTopClass = isPeelTop
@@ -559,7 +883,7 @@ export const App: React.FC = () => {
           </>
         )}
 
-        {data.features.enableOrnaments && (
+        {displayData.features.enableOrnaments && (
           <>
             <span className="page-frame-outer" aria-hidden="true" />
             <span className="page-frame-inner" aria-hidden="true" />
@@ -592,7 +916,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      data-theme={data.appearance.themeId}
+      data-theme={displayData.appearance.themeId}
       onPointerMove={handlePointerMove}
       className="h-[100dvh] w-full text-t-ink relative overflow-hidden select-none sm:select-auto"
     >
@@ -645,7 +969,7 @@ export const App: React.FC = () => {
 
 
       {/* Optional Ambient Petals (only when enabled in Admin) */}
-      {isOpened && data.features.enablePetals && (
+      {isOpened && displayData.features.enablePetals && (
         <div className="fixed inset-0 pointer-events-none z-20 overflow-hidden" aria-hidden="true">
           {PETAL_STYLES.map((petal, idx) => (
             <span
@@ -666,7 +990,7 @@ export const App: React.FC = () => {
 
       {/* Interactive Double-Door Wax Seal Cover Screen */}
       <CoverScreen
-        data={data}
+        data={displayData}
         guestName={guestName}
         sessionLabel={sessionLabel}
         isOpen={isOpened}
@@ -689,11 +1013,20 @@ export const App: React.FC = () => {
 
       <FloatingAudioControl
         visible={isOpened}
-        musicEnabled={data.music.enabled}
-        musicTitle={data.music.title}
+        musicEnabled={displayData.music.enabled}
+        musicTitle={displayData.music.title}
         isMusicPlaying={isMusicPlaying}
         onToggleMusic={handleToggleMusic}
       />
+
+      {/* Customer Live Theme Preview Switcher (Hanya muncul di mode ?tema=... / ?preview=1) */}
+      {isPreviewMode && (
+        <PreviewThemeBar
+          activeThemeId={displayData.appearance.themeId}
+          onSelectTheme={(themeId) => handleOpenThemePreview(themeId, false)}
+          onOpenCatalog={navigateToCatalog}
+        />
+      )}
 
       {/* Stage: Smooth 60fps 2D-Isolated GPU Page Peel (default) OR other selectable transitions */}
       {showStage && (

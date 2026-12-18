@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
   ArrowDown,
   ArrowUp,
   Baby,
   Calendar,
   Check,
+  Cloud,
+  CloudOff,
   Copy,
+  Database,
   Download,
   ExternalLink,
   Eye,
@@ -14,7 +18,9 @@ import {
   Heart,
   ImagePlus,
   LayoutDashboard,
+  LayoutGrid,
   Link2,
+  Loader2,
   Lock,
   MessageSquareHeart,
   Music2,
@@ -23,6 +29,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Save,
   Send,
   ShieldCheck,
   SlidersHorizontal,
@@ -37,8 +44,11 @@ import { HeadingFontStyle, THEME_LIST, THEME_PRESETS, ThemeId } from '../data/th
 import { FeatureToggles, InvitationData, PageTransitionStyle, RsvpWish } from '../types/invitation';
 import { ambientMusic, MUSIC_PRESETS, MusicPresetId, MusicSourceType } from '../utils/audioPlayer';
 import { clearUploadedAudioFile, saveUploadedAudioFile } from '../utils/audioStorage';
+import { SaveSyncStatus, ServerConnectionStatus, uploadServerMedia } from '../utils/serverSync';
 import {
+  buildCatalogUrl,
   buildGuestInvitationUrl,
+  buildThemePreviewUrl,
   getHeadingFontClass,
   normalizeInvitationData,
 } from '../utils/storage';
@@ -46,6 +56,13 @@ import {
 interface AdminPageProps {
   data: InvitationData;
   wishes: RsvpWish[];
+  serverStatus: ServerConnectionStatus;
+  saveSyncStatus: SaveSyncStatus;
+  hasServerPin: boolean;
+  getAdminPin: () => string;
+  onVerifyPin: (pin: string) => Promise<{ ok: boolean; error?: string }>;
+  onUpdatePin: (newPin: string) => Promise<{ ok: boolean; error?: string }>;
+  onSaveNow: () => Promise<boolean>;
   onChangeData: (next: InvitationData) => void;
   onResetData: () => void;
   onDeleteWish: (id: string) => void;
@@ -62,15 +79,20 @@ const BUILTIN_ILLUSTRATIONS = [
   '/images/baby-terracotta-illustration.svg',
 ];
 
-function compressImageFile(file: File, maxDimension = 960): Promise<string> {
+interface CompressedImageResult {
+  blob: Blob;
+  dataUrl: string;
+}
+
+function compressImageFile(file: File, maxDimension = 960): Promise<CompressedImageResult> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
         const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
-        const width = Math.round(img.width * scale);
-        const height = Math.round(img.height * scale);
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
@@ -80,7 +102,18 @@ function compressImageFile(file: File, maxDimension = 960): Promise<string> {
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.84));
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error('Failed to encode compressed image'));
+              return;
+            }
+            resolve({ blob, dataUrl });
+          },
+          'image/jpeg',
+          0.84
+        );
       };
       img.onerror = () => reject(new Error('Failed to load image'));
       img.src = String(reader.result);
@@ -100,6 +133,13 @@ function isoToDatetimeLocal(iso: string): string {
 export const AdminPage: React.FC<AdminPageProps> = ({
   data,
   wishes,
+  serverStatus,
+  saveSyncStatus,
+  hasServerPin,
+  getAdminPin,
+  onVerifyPin,
+  onUpdatePin,
+  onSaveNow,
   onChangeData,
   onResetData,
   onDeleteWish,
@@ -107,9 +147,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   onNavigateToInvitation,
 }) => {
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => !data.appearance.adminPin);
+  const [unlockedSession, setUnlockedSession] = useState<boolean>(false);
   const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState(false);
+  const [pinErrorMsg, setPinErrorMsg] = useState<string | null>(null);
+  const [isVerifyingPin, setIsVerifyingPin] = useState<boolean>(false);
+  const [newPinDraft, setNewPinDraft] = useState('');
+  const [isUpdatingPin, setIsUpdatingPin] = useState<boolean>(false);
+  const [isUploadingMedia, setIsUploadingMedia] = useState<boolean>(false);
+  const [isManualSaving, setIsManualSaving] = useState<boolean>(false);
 
   const [guestBulkInput, setGuestBulkInput] = useState(
     'Bapak Ahmad Fauzi & Keluarga\nIbu Ratna Sari\nSahabat Kampus & Pasangan'
@@ -216,19 +261,54 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     showToast('Semua fitur undangan diaktifkan.');
   };
 
+  const uploadCompressedImageToHost = async (
+    file: File,
+    maxDimension: number
+  ): Promise<{ url: string; uploadedToServer: boolean; error?: string }> => {
+    const { blob, dataUrl } = await compressImageFile(file, maxDimension);
+
+    if (serverStatus === 'connected') {
+      const baseName = file.name.replace(/\.[^.]+$/, '') || 'photo';
+      const uploadRes = await uploadServerMedia({
+        file: blob,
+        kind: 'image',
+        fileName: `${baseName}.jpg`,
+        adminPin: getAdminPin(),
+      });
+      if (uploadRes.ok && uploadRes.url) {
+        return { url: uploadRes.url, uploadedToServer: true };
+      }
+      if (!uploadRes.offline) {
+        return { url: '', uploadedToServer: false, error: uploadRes.error || 'Gagal mengunggah gambar ke server.' };
+      }
+    }
+
+    return { url: dataUrl, uploadedToServer: false };
+  };
+
   const handleBabyPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setIsUploadingMedia(true);
     try {
-      const compressed = await compressImageFile(file);
+      const result = await uploadCompressedImageToHost(file, 960);
+      if (!result.url) {
+        showToast(result.error || 'Gagal mengunggah foto bayi ke server.');
+        return;
+      }
       onChangeData({
         ...data,
-        baby: { ...data.baby, photoUrl: compressed },
+        baby: { ...data.baby, photoUrl: result.url },
       });
-      showToast('Foto bayi berhasil diunggah & disimpan.');
+      showToast(
+        result.uploadedToServer
+          ? 'Foto bayi berhasil diunggah ke server & disimpan.'
+          : 'Foto bayi berhasil diproses (mode lokal).'
+      );
     } catch {
       showToast('Gagal memproses gambar. Coba pilih file JPG/PNG lain.');
     } finally {
+      setIsUploadingMedia(false);
       e.target.value = '';
     }
   };
@@ -236,24 +316,44 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const handleAddGalleryPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
+    setIsUploadingMedia(true);
     try {
-      const added = await Promise.all(
-        files.map(async (file, i) => ({
-          id: `g-${Date.now()}-${i}`,
-          imageUrl: await compressImageFile(file, 900),
-          caption: `Momen Bahagia ${data.baby.nickname}`,
-          dateLabel: 'Momen Baru',
-        }))
+      const results = await Promise.all(
+        files.map(async (file, i) => {
+          const uploaded = await uploadCompressedImageToHost(file, 900);
+          return { uploaded, i };
+        })
       );
+
+      const succeeded = results.filter((r) => Boolean(r.uploaded.url));
+      if (succeeded.length === 0) {
+        const firstErr = results.find((r) => r.uploaded.error)?.uploaded.error;
+        showToast(firstErr || 'Gagal mengunggah foto galeri ke server.');
+        return;
+      }
+
+      const added = succeeded.map(({ uploaded, i }) => ({
+        id: `g-${Date.now()}-${i}`,
+        imageUrl: uploaded.url,
+        caption: `Momen Bahagia ${data.baby.nickname}`,
+        dateLabel: 'Momen Baru',
+      }));
+
       onChangeData({
         ...data,
         features: { ...data.features, showGallery: true },
         gallery: [...data.gallery, ...added],
       });
-      showToast(`${added.length} foto berhasil ditambahkan ke Galeri.`);
+      const onServerCount = succeeded.filter((r) => r.uploaded.uploadedToServer).length;
+      showToast(
+        onServerCount > 0
+          ? `${added.length} foto berhasil diunggah ke server & masuk Galeri.`
+          : `${added.length} foto berhasil ditambahkan ke Galeri.`
+      );
     } catch {
       showToast('Gagal memproses foto galeri.');
     } finally {
+      setIsUploadingMedia(false);
       e.target.value = '';
     }
   };
@@ -290,9 +390,38 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setIsUploadingMedia(true);
     try {
+      const cleanName = file.name.replace(/\.[^.]+$/, '');
+      if (serverStatus === 'connected') {
+        const res = await uploadServerMedia({
+          file,
+          kind: 'audio',
+          fileName: file.name,
+          adminPin: getAdminPin(),
+        });
+        if (res.ok && res.url) {
+          onChangeData({
+            ...data,
+            music: {
+              ...data.music,
+              enabled: true,
+              sourceType: 'upload',
+              title: cleanName || 'Musik Pilihan Keluarga',
+              uploadedFileName: res.fileName || file.name,
+              customAudioUrl: res.url,
+            },
+          });
+          showToast(`Audio "${res.fileName || file.name}" berhasil diunggah ke server!`);
+          return;
+        }
+        if (!res.offline) {
+          showToast(res.error || 'Gagal mengunggah file audio ke server.');
+          return;
+        }
+      }
+
       const saved = await saveUploadedAudioFile(file);
-      const cleanName = saved.name.replace(/\.[^.]+$/, '');
       onChangeData({
         ...data,
         music: {
@@ -301,12 +430,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           sourceType: 'upload',
           title: cleanName || 'Musik Pilihan Keluarga',
           uploadedFileName: saved.name,
+          customAudioUrl: '',
         },
       });
-      showToast(`Audio "${saved.name}" berhasil diunggah!`);
+      showToast(`Audio "${saved.name}" disimpan secara lokal di browser ini.`);
     } catch {
-      showToast('Gagal menyimpan file audio di browser.');
+      showToast('Gagal memproses file audio.');
     } finally {
+      setIsUploadingMedia(false);
       e.target.value = '';
     }
   };
@@ -419,7 +550,30 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const publicUrl =
     typeof window !== 'undefined' ? `${window.location.origin}/` : '/';
 
-  if (!isUnlocked && data.appearance.adminPin) {
+  const effectiveHasPin =
+    serverStatus === 'connected' ? hasServerPin : Boolean(data.appearance.adminPin);
+
+  if (serverStatus === 'checking') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+        <div className="max-w-sm w-full bg-white rounded-3xl border border-slate-200 shadow-lg p-7 space-y-4 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 mx-auto flex items-center justify-center">
+            <Loader2 className="w-6 h-6 animate-spin" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="font-serif text-xl font-semibold text-slate-900">
+              Menghubungkan ke Server...
+            </h1>
+            <p className="text-xs text-slate-500">
+              Memeriksa status database MySQL &amp; pengaturan keamanan Admin.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (effectiveHasPin && !unlockedSession) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
         <div className="max-w-sm w-full bg-white rounded-3xl border border-slate-200 shadow-lg p-7 space-y-5 text-center">
@@ -435,13 +589,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </p>
           </div>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              if (pinInput === data.appearance.adminPin) {
-                setIsUnlocked(true);
-                setPinError(false);
+              if (!pinInput.trim() || isVerifyingPin) return;
+              setIsVerifyingPin(true);
+              setPinErrorMsg(null);
+              const res = await onVerifyPin(pinInput.trim());
+              setIsVerifyingPin(false);
+              if (res.ok) {
+                setUnlockedSession(true);
+                setPinErrorMsg(null);
               } else {
-                setPinError(true);
+                setPinErrorMsg(res.error || 'PIN tidak sesuai. Coba lagi.');
               }
             }}
             className="space-y-3"
@@ -453,17 +612,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               value={pinInput}
               onChange={(e) => {
                 setPinInput(e.target.value);
-                setPinError(false);
+                setPinErrorMsg(null);
               }}
               className="w-full text-center tracking-[0.3em] font-mono rounded-xl border border-slate-200 px-4 py-3 text-base focus:outline-none focus:border-t-primary"
             />
-            {pinError && (
-              <p className="text-xs text-rose-600 font-medium">PIN tidak sesuai. Coba lagi.</p>
+            {pinErrorMsg && (
+              <p className="text-xs text-rose-600 font-medium">{pinErrorMsg}</p>
             )}
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-t-primary to-t-primary-dark text-white text-sm font-semibold cursor-pointer"
+              disabled={isVerifyingPin}
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-t-primary to-t-primary-dark text-white text-sm font-semibold cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
+              {isVerifyingPin && <Loader2 className="w-4 h-4 animate-spin" />}
               Masuk Admin
             </button>
           </form>
@@ -605,21 +766,67 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 leading-none">
                   Admin Undangan Aqiqah
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">
-                  <Check className="w-3 h-3" /> Tersimpan Otomatis
-                </span>
+                {serverStatus === 'connected' ? (
+                  saveSyncStatus === 'saving' ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[11px] font-semibold border border-sky-200">
+                      <Loader2 className="w-3 h-3 animate-spin" /> Menyimpan ke Server...
+                    </span>
+                  ) : saveSyncStatus === 'error' ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-semibold border border-rose-200">
+                      <AlertCircle className="w-3 h-3" /> Gagal Sinkron Server
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">
+                      <Cloud className="w-3 h-3" />
+                      {saveSyncStatus === 'saved' ? 'Tersimpan di MySQL Server' : 'Database Terhubung'}
+                    </span>
+                  )
+                ) : serverStatus === 'unconfigured' ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-semibold border border-amber-200">
+                    <Database className="w-3 h-3" /> Database Belum Disetup
+                  </span>
+                ) : (
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold border border-slate-200">
+                    <CloudOff className="w-3 h-3" /> Mode Lokal Browser
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
                 Tema: <strong>{currentTheme.name}</strong> • <strong>{activeSectionCount} Bagian</strong> aktif
+                {isUploadingMedia ? ' • Mengunggah media...' : ''}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {serverStatus === 'connected' && (
+              <button
+                type="button"
+                disabled={isManualSaving}
+                onClick={async () => {
+                  setIsManualSaving(true);
+                  const ok = await onSaveNow();
+                  setIsManualSaving(false);
+                  showToast(
+                    ok
+                      ? 'Seluruh pengaturan berhasil disimpan ke database Hostinger!'
+                      : 'Gagal menyimpan ke database server. Coba lagi.'
+                  );
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 cursor-pointer disabled:opacity-60"
+              >
+                {isManualSaving ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
+                <span>Simpan Server</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleExportConfig}
@@ -734,6 +941,50 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           {/* SECTION: RINGKASAN */}
           {activeSection === 'overview' && (
             <div className="space-y-6">
+              {serverStatus === 'unconfigured' && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5 flex items-start gap-3">
+                  <Database className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                  <div className="space-y-1 text-xs text-amber-900">
+                    <p className="font-semibold text-sm">
+                      Database MySQL Hostinger Belum Terhubung (<code>api/config.php</code>)
+                    </p>
+                    <p className="leading-relaxed">
+                      Saat ini perubahan baru tersimpan sementara di browser perangkat Anda. Agar semua perubahan Admin, foto, audio MP3, RSVP, dan counter Aamiin tersimpan terpusat dan terlihat sama oleh semua tamu di <code>undang.tumbuh.life</code>, buat database MySQL di Hostinger hPanel lalu isi file <code>api/config.php</code> sesuai template <code>api/config.example.php</code>.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {serverStatus === 'connected' && saveSyncStatus === 'idle' && (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-start gap-3 text-xs text-emerald-900">
+                    <Cloud className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="font-semibold text-sm">Database MySQL Terhubung — Siap Publikasi</p>
+                      <p>
+                        Klik tombol di sebelah kanan untuk menyimpan konfigurasi undangan awal ke database server agar langsung tampil konsisten untuk semua tamu.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setIsManualSaving(true);
+                      const ok = await onSaveNow();
+                      setIsManualSaving(false);
+                      showToast(
+                        ok
+                          ? 'Pengaturan undangan berhasil dipublikasikan ke database MySQL!'
+                          : 'Gagal menyimpan ke server.'
+                      );
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5" /> Simpan ke Database Sekarang
+                  </button>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1">
                   <p className="text-xs text-slate-500">Tema Aktif</p>
@@ -1038,13 +1289,40 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
               <div className="xl:col-span-7 space-y-6">
                 <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-                  <div>
-                    <h2 className="font-serif text-2xl font-semibold text-slate-900">
-                      Pilih Tema Warna Undangan
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                      Klik salah satu tema di bawah untuk langsung mengubah suasana warna undangan.
-                    </p>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 className="font-serif text-2xl font-semibold text-slate-900">
+                        Pilih Tema Warna Undangan
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        Klik salah satu tema di bawah untuk langsung mengubah suasana warna undangan.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void copyText(buildCatalogUrl(), 'theme-catalog-url')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer"
+                      >
+                        {copiedId === 'theme-catalog-url' ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" /> Link Katalog Tersalin
+                          </>
+                        ) : (
+                          <>
+                            <LayoutGrid className="w-3.5 h-3.5" /> Salin Link Katalog Customer
+                          </>
+                        )}
+                      </button>
+                      <a
+                        href="/katalog"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" /> Buka
+                      </a>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1996,7 +2274,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           : 'Belum ada file MP3 diunggah'}
                       </p>
                       <p className="text-xs text-slate-500">
-                        Mendukung format MP3, M4A, WAV, atau OGG (disimpan di browser perangkat ini).
+                        {serverStatus === 'connected'
+                          ? 'Mendukung MP3, M4A, WAV, atau OGG (diunggah ke server Hostinger agar terdengar di semua perangkat tamu).'
+                          : 'Mendukung format MP3, M4A, WAV, atau OGG (disimpan di browser perangkat ini pada mode lokal).'}
                       </p>
                     </div>
                     <div className="flex flex-wrap justify-center gap-2 pt-1">
@@ -2015,7 +2295,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         className="hidden"
                         onChange={handleAudioUpload}
                       />
-                      {data.music.uploadedFileName && (
+                      {(data.music.uploadedFileName || (data.music.sourceType === 'upload' && data.music.customAudioUrl)) && (
                         <button
                           type="button"
                           onClick={async () => {
@@ -2026,6 +2306,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 ...data.music,
                                 sourceType: 'preset',
                                 uploadedFileName: '',
+                                customAudioUrl: '',
                                 title: MUSIC_PRESETS[0].title,
                               },
                             });
@@ -2371,8 +2652,122 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           )}
 
           {/* SECTION: GENERATOR TAMU */}
+          {/* SECTION: SEBAR & LINK TAMU */}
           {activeSection === 'guests' && (
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div className="space-y-6">
+              {/* Showcase Katalog & Preview Tema untuk Customer */}
+              <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
+                      <LayoutGrid className="w-5 h-5 text-amber-600" />
+                      Katalog &amp; Link Preview Tema untuk Customer
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                      Bagikan link ini ke calon customer agar mereka bisa melihat &amp; mencoba
+                      semua {THEME_LIST.length} tema langsung dalam bentuk undangan jadi (tanpa akses halaman Admin).
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void copyText(buildCatalogUrl(), 'catalog-master')}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 cursor-pointer"
+                    >
+                      {copiedId === 'catalog-master' ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" /> Tersalin
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" /> Salin Link Katalog (/katalog)
+                        </>
+                      )}
+                    </button>
+                    <a
+                      href="/katalog"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" /> Buka Katalog
+                    </a>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `Silakan lihat dan coba langsung pilihan tema undangan digital Aqiqah kami di:\n${buildCatalogUrl()}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                    >
+                      <Send className="w-3.5 h-3.5" /> Kirim via WA
+                    </a>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+                  {THEME_LIST.map((theme) => {
+                    const previewUrl = buildThemePreviewUrl(theme.id);
+                    const key = `preview-theme-${theme.id}`;
+                    return (
+                      <div
+                        key={theme.id}
+                        className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className="w-5 h-5 rounded-full border shrink-0 flex items-center justify-center"
+                            style={{
+                              backgroundColor: theme.swatches.bg,
+                              borderColor: theme.swatches.accent,
+                            }}
+                          >
+                            <span
+                              className="w-2 h-2 rounded-full"
+                              style={{ backgroundColor: theme.swatches.primary }}
+                            />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-slate-900 truncate">
+                              {theme.name}
+                            </p>
+                            <p className="text-[11px] font-mono text-slate-500 truncate">
+                              ?tema={theme.id}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => void copyText(previewUrl, key)}
+                            title={`Salin link ${theme.name}`}
+                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer"
+                          >
+                            {copiedId === key ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                          <a
+                            href={previewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={`Buka preview ${theme.name}`}
+                            className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
               <section className="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
                 <h2 className="font-serif text-2xl font-semibold text-slate-900 flex items-center gap-2">
                   <Users className="w-5 h-5 text-slate-700" />
@@ -2481,6 +2876,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   })}
                 </div>
               </section>
+              </div>
             </div>
           )}
 
@@ -2503,12 +2899,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </div>
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                      data.appearance.adminPin
+                      effectiveHasPin
                         ? 'bg-emerald-50 text-emerald-700'
                         : 'bg-slate-100 text-slate-600'
                     }`}
                   >
-                    {data.appearance.adminPin ? (
+                    {effectiveHasPin ? (
                       <>
                         <Lock className="w-3 h-3" /> PIN Aktif
                       </>
@@ -2520,37 +2916,77 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={8}
-                    placeholder="Isi PIN baru (kosongkan untuk tanpa PIN)"
-                    value={data.appearance.adminPin}
-                    onChange={(e) =>
-                      onChangeData({
-                        ...data,
-                        appearance: { ...data.appearance, adminPin: e.target.value.trim() },
-                      })
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const cleanPin = newPinDraft.trim();
+                    if (!cleanPin) {
+                      showToast('Masukkan PIN baru terlebih dahulu, atau klik Hapus PIN.');
+                      return;
                     }
+                    setIsUpdatingPin(true);
+                    const res = await onUpdatePin(cleanPin);
+                    setIsUpdatingPin(false);
+                    if (res.ok) {
+                      setNewPinDraft('');
+                      setUnlockedSession(true);
+                      showToast(
+                        serverStatus === 'connected'
+                          ? 'PIN Admin baru berhasil disimpan terenkripsi di database server!'
+                          : 'PIN Admin berhasil diperbarui!'
+                      );
+                    } else {
+                      showToast(res.error || 'Gagal memperbarui PIN Admin.');
+                    }
+                  }}
+                  className="flex flex-wrap items-center gap-3"
+                >
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={16}
+                    placeholder={
+                      effectiveHasPin
+                        ? 'Isi PIN baru untuk mengganti PIN saat ini'
+                        : 'Isi PIN baru (mis. 1234)'
+                    }
+                    value={newPinDraft}
+                    onChange={(e) => setNewPinDraft(e.target.value.trim())}
                     className="flex-1 min-w-[220px] rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono"
                   />
-                  {data.appearance.adminPin && (
+                  <button
+                    type="submit"
+                    disabled={isUpdatingPin}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                  >
+                    {isUpdatingPin ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                    )}
+                    {effectiveHasPin ? 'Perbarui PIN' : 'Aktifkan PIN'}
+                  </button>
+                  {effectiveHasPin && (
                     <button
                       type="button"
-                      onClick={() => {
-                        onChangeData({
-                          ...data,
-                          appearance: { ...data.appearance, adminPin: '' },
-                        });
-                        showToast('PIN Admin dinonaktifkan.');
+                      disabled={isUpdatingPin}
+                      onClick={async () => {
+                        setIsUpdatingPin(true);
+                        const res = await onUpdatePin('');
+                        setIsUpdatingPin(false);
+                        if (res.ok) {
+                          setNewPinDraft('');
+                          showToast('PIN Admin dinonaktifkan.');
+                        } else {
+                          showToast(res.error || 'Gagal menonaktifkan PIN Admin.');
+                        }
                       }}
-                      className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer disabled:opacity-60"
                     >
                       Hapus PIN
                     </button>
                   )}
-                </div>
+                </form>
               </section>
 
               <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">

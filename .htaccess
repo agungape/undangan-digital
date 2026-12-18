@@ -1,0 +1,29 @@
+# Root .htaccess untuk deploy langsung via `git clone` / `git pull` di Hostinger (undang.tumbuh.life)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Blokir akses publik ke source code, Git, konfigurasi lokal, dan secrets
+  RewriteRule ^(\.git|\.github|src|scripts|node_modules|public)(/|$) - [F,L]
+  RewriteRule ^(config\.local\.php|package(-lock)?\.json|tsconfig.*\.json|vite\.config\.ts|.*\.md|.*\.sql|.*\.zip)$ - [F,L]
+  RewriteRule ^(dist/)?api/(config(\.example)?\.php|schema\.sql)$ - [F,L]
+  RewriteRule ^(dist/)?uploads/.*\.(php|php\d|phtml|phar|pl|py|jsp|asp|sh|cgi)$ - [F,L]
+  RewriteRule ^\.ftp-deploy-sync-state\.json$ - [F,L]
+
+  # 2. Hentikan loop jika request sudah berada di dalam dist/
+  RewriteRule ^dist/ - [L]
+
+  # 3. Root domain langsung membuka dist/index.html
+  RewriteRule ^$ dist/index.html [L]
+
+  # 4. Layani file fisik (assets, images, uploads, api/*.php) dari dalam dist/
+  RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f
+  RewriteRule ^(.+)$ dist/$1 [L]
+
+  # 5. Jangan rewrite /api atau /uploads yang tidak ada ke index.html
+  RewriteRule ^(api|uploads)(/|$) - [L]
+
+  # 6. Semua route SPA (/admin, /katalog, dll.) arahkan ke dist/index.html
+  RewriteRule ^ dist/index.html [L]
+</IfModule>

@@ -150,6 +150,12 @@ class AmbientMusicController {
     if (this.isPlayingState) return true;
 
     if (this.sourceType === 'upload') {
+      // Prioritaskan URL server (/uploads/audio/...) agar semua tamu di perangkat apa pun mendengarnya
+      if (this.customUrl) {
+        const ok = await this.playHtmlAudio(this.customUrl);
+        if (ok) return true;
+      }
+
       const uploaded = await loadUploadedAudioUrl();
       if (uploaded) {
         if (this.uploadedObjectUrl && this.uploadedObjectUrl !== uploaded.url) {

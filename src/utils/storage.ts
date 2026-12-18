@@ -1,6 +1,9 @@
 import { DEFAULT_INVITATION_DATA, DEFAULT_WISHES } from '../data/defaultInvitation';
-import { HeadingFontStyle } from '../data/themes';
+import { HeadingFontStyle, THEME_PRESETS, ThemeId } from '../data/themes';
 import { InvitationData, RsvpWish } from '../types/invitation';
+
+export const DEFAULT_AAMIIN_COUNT = 48;
+export { DEFAULT_WISHES };
 
 const INVITATION_STORAGE_KEY = 'aqiqah_invitation_data_v1';
 const WISHES_STORAGE_KEY = 'aqiqah_wishes_v1';
@@ -9,23 +12,29 @@ const VIDEO_PEEL_MIGRATION_KEY = 'aqiqah_video_peel_v1';
 const IVORY_PRESET_MIGRATION_KEY = 'aqiqah_ivory_preset_v1';
 const GALLERY_DEFAULT_MIGRATION_KEY = 'aqiqah_gallery_enabled_v1';
 
-export function normalizeInvitationData(parsed: Partial<InvitationData>): InvitationData {
+export function normalizeInvitationData(
+  parsed: Partial<InvitationData>,
+  options?: { fromServer?: boolean }
+): InvitationData {
+  const fromServer = Boolean(options?.fromServer);
   const appearance = { ...DEFAULT_INVITATION_DATA.appearance, ...(parsed.appearance ?? {}) };
 
   const storedStyle = appearance.transitionStyle as string;
-  if (
-    storedStyle === 'morph' ||
-    storedStyle === 'layered-reveal' ||
-    !localStorage.getItem(VIDEO_PEEL_MIGRATION_KEY)
-  ) {
+  if (storedStyle === 'morph' || storedStyle === 'layered-reveal') {
     appearance.transitionStyle = 'book-turn';
-    localStorage.setItem(VIDEO_PEEL_MIGRATION_KEY, '1');
   }
 
-  if (!localStorage.getItem(IVORY_PRESET_MIGRATION_KEY)) {
-    appearance.themeId = 'ivory';
-    appearance.transitionStyle = 'book-turn';
-    localStorage.setItem(IVORY_PRESET_MIGRATION_KEY, '1');
+  if (!fromServer) {
+    if (!localStorage.getItem(VIDEO_PEEL_MIGRATION_KEY)) {
+      appearance.transitionStyle = 'book-turn';
+      localStorage.setItem(VIDEO_PEEL_MIGRATION_KEY, '1');
+    }
+
+    if (!localStorage.getItem(IVORY_PRESET_MIGRATION_KEY)) {
+      appearance.themeId = 'ivory';
+      appearance.transitionStyle = 'book-turn';
+      localStorage.setItem(IVORY_PRESET_MIGRATION_KEY, '1');
+    }
   }
 
   const rawFeatures = parsed.features ?? ({} as Partial<InvitationData['features']>);
@@ -44,7 +53,7 @@ export function normalizeInvitationData(parsed: Partial<InvitationData>): Invita
 
   let gallery = Array.isArray(parsed.gallery) ? parsed.gallery : DEFAULT_INVITATION_DATA.gallery;
 
-  if (!localStorage.getItem(GALLERY_DEFAULT_MIGRATION_KEY)) {
+  if (!fromServer && !localStorage.getItem(GALLERY_DEFAULT_MIGRATION_KEY)) {
     features.showGallery = true;
     const isLegacyStub =
       gallery.length <= 2 && gallery.some((item) => item.imageUrl === '/images/floral-wreath.svg');
@@ -169,9 +178,31 @@ export function saveAamiinCount(count: number): void {
   }
 }
 
-export function getUrlState(): { guestName: string; isAdmin: boolean; sessionLabel: string } {
+export interface UrlState {
+  guestName: string;
+  isAdmin: boolean;
+  isCatalog: boolean;
+  previewThemeId: ThemeId | null;
+  isPreviewMode: boolean;
+  sessionLabel: string;
+}
+
+function parseThemeParam(raw: string | null): ThemeId | null {
+  if (!raw) return null;
+  const candidate = raw.trim().toLowerCase() as ThemeId;
+  return candidate in THEME_PRESETS ? candidate : null;
+}
+
+export function getUrlState(): UrlState {
   if (typeof window === 'undefined') {
-    return { guestName: '', isAdmin: false, sessionLabel: '' };
+    return {
+      guestName: '',
+      isAdmin: false,
+      isCatalog: false,
+      previewThemeId: null,
+      isPreviewMode: false,
+      sessionLabel: '',
+    };
   }
   const params = new URLSearchParams(window.location.search);
   const to = (params.get('to') || params.get('kepada') || '').trim();
@@ -189,11 +220,46 @@ export function getUrlState(): { guestName: string; isAdmin: boolean; sessionLab
     hash === '#/admin' ||
     hash === '#editor';
 
+  const isCatalog =
+    !isAdmin &&
+    (pathname === '/katalog' ||
+      pathname.endsWith('/katalog') ||
+      pathname === '/tema' ||
+      pathname.endsWith('/tema') ||
+      pathname === '/koleksi' ||
+      pathname.endsWith('/koleksi') ||
+      mode === 'katalog' ||
+      mode === 'catalog' ||
+      mode === 'tema' ||
+      hash === '#katalog' ||
+      hash === '#/katalog');
+
+  const previewThemeId = parseThemeParam(params.get('tema') || params.get('theme'));
+  const previewFlag = (params.get('preview') || '').toLowerCase();
+  const isPreviewMode =
+    !isAdmin &&
+    !isCatalog &&
+    (Boolean(previewThemeId) || previewFlag === '1' || previewFlag === 'true');
+
   return {
     guestName: to,
     isAdmin,
+    isCatalog,
+    previewThemeId,
+    isPreviewMode,
     sessionLabel,
   };
+}
+
+export function buildCatalogUrl(): string {
+  return `${window.location.origin}/katalog`;
+}
+
+export function buildThemePreviewUrl(themeId: ThemeId): string {
+  const url = new URL(window.location.origin + '/');
+  url.searchParams.set('tema', themeId);
+  url.searchParams.set('preview', '1');
+  return url.toString();
 }
 
 export function buildGuestInvitationUrl(guestName: string, sessionLabel?: string): string {

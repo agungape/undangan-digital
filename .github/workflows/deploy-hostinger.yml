@@ -1,0 +1,49 @@
+name: Build & Deploy ke Hostinger (undang.tumbuh.life)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build production dist
+        run: npm run build
+
+      - name: Deploy dist/ ke Hostinger via FTP
+        if: ${{ secrets.HOSTINGER_FTP_SERVER != '' && secrets.HOSTINGER_FTP_USERNAME != '' && secrets.HOSTINGER_FTP_PASSWORD != '' }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          port: 21
+          local-dir: ./dist/
+          server-dir: ${{ vars.HOSTINGER_SERVER_DIR || './' }}
+          exclude: |
+            **/.git*
+            **/node_modules/**
+            api/config.php
+            api/config.*.php
+            uploads/images/**
+            uploads/audio/**
+
+      - name: Info konfigurasi FTP Secrets (jika belum diisi)
+        if: ${{ secrets.HOSTINGER_FTP_SERVER == '' || secrets.HOSTINGER_FTP_USERNAME == '' || secrets.HOSTINGER_FTP_PASSWORD == '' }}
+        run: |
+          echo "Build dist/ berhasil! Tambahkan HOSTINGER_FTP_SERVER, HOSTINGER_FTP_USERNAME, dan HOSTINGER_FTP_PASSWORD di GitHub Repository Settings -> Secrets and variables -> Actions agar otomatis terunggah ke Hostinger."

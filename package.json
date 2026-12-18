@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:local": "node scripts/dev-local.mjs",
     "build": "tsc -b && vite build",
+    "pack:hostinger": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pack-hostinger.ps1",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },

@@ -1,4 +1,17 @@
-﻿node_modules/
-dist/
+node_modules/
 tsconfig.tsbuildinfo
 .env*
+
+# Keep dist/ tracked so `git pull` on Hostinger works immediately without Node.js,
+# while excluding Hostinger runtime DB config & user-uploaded media:
+dist/api/config.php
+dist/uploads/*
+!dist/uploads/.htaccess
+
+# Hostinger DB secrets, local dev DB config, runtime uploads & deploy archive
+config.local.php
+undangan-hostinger-deploy.zip
+public/api/config.php
+public/uploads/*
+!public/uploads/.htaccess
+

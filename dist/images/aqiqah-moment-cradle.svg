@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F7FAF4"/>
+      <stop offset="100%" stop-color="#FBF5DF"/>
+    </linearGradient>
+    <radialGradient id="halo1" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#F5E49E" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#8CCB9E" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8C347"/>
+      <stop offset="50%" stop-color="#C89B1E"/>
+      <stop offset="100%" stop-color="#8C6808"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg1)"/>
+  <circle cx="400" cy="390" r="320" fill="url(#halo1)"/>
+  <path d="M120 710 V310 C120 155, 245 75, 400 75 C555 75, 680 155, 680 310 V710 Z" stroke="url(#gold1)" stroke-width="1.6" stroke-opacity="0.55" fill="#FFFFFF" fill-opacity="0.65"/>
+  <path d="M142 690 V316 C142 174, 256 96, 400 96 C544 96, 658 174, 658 316 V690" stroke="url(#gold1)" stroke-width="1" stroke-opacity="0.32"/>
+
+  <!-- Botanical olive & eucalyptus crown -->
+  <g opacity="0.88">
+    <path d="M235 455 C205 385, 215 290, 275 235" stroke="#2D7A4E" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+    <path d="M565 455 C595 385, 585 290, 525 235" stroke="#2D7A4E" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+    <ellipse cx="222" cy="395" rx="28" ry="11" transform="rotate(-48 222 395)" fill="#89B996" opacity="0.62"/>
+    <ellipse cx="212" cy="338" rx="26" ry="10" transform="rotate(-24 212 338)" fill="#2D7A4E" opacity="0.45"/>
+    <ellipse cx="242" cy="278" rx="24" ry="9" transform="rotate(14 242 278)" fill="#92BA54" opacity="0.5"/>
+    <ellipse cx="578" cy="395" rx="28" ry="11" transform="rotate(48 578 395)" fill="#89B996" opacity="0.62"/>
+    <ellipse cx="588" cy="338" rx="26" ry="10" transform="rotate(24 588 338)" fill="#2D7A4E" opacity="0.45"/>
+    <ellipse cx="558" cy="278" rx="24" ry="9" transform="rotate(-14 558 278)" fill="#92BA54" opacity="0.5"/>
+  </g>
+
+  <!-- Minimalist Woven Newborn Bassinet Silhouette -->
+  <g transform="translate(0 18)">
+    <path d="M250 390 C250 505, 315 552, 400 552 C485 552, 550 505, 550 390 Z" fill="#FCFBF7" stroke="url(#gold1)" stroke-width="2.2"/>
+    <path d="M270 390 Q400 424 530 390" stroke="#D6EAD9" stroke-width="14" stroke-linecap="round"/>
+    <path d="M285 450 Q400 478 515 450" stroke="url(#gold1)" stroke-width="1.2" opacity="0.45"/>
+    <path d="M312 500 Q400 524 488 500" stroke="url(#gold1)" stroke-width="1.2" opacity="0.45"/>
+    <!-- Draped Canopy Arch -->
+    <path d="M250 390 C250 280, 325 225, 400 225 C475 225, 550 280, 550 390" stroke="url(#gold1)" stroke-width="1.8" opacity="0.72"/>
+    <!-- Rocker legs -->
+    <path d="M295 572 Q400 606 505 572" stroke="url(#gold1)" stroke-width="3" stroke-linecap="round"/>
+    <line x1="336" y1="538" x2="322" y2="578" stroke="url(#gold1)" stroke-width="2.2"/>
+    <line x1="464" y1="538" x2="478" y2="578" stroke="url(#gold1)" stroke-width="2.2"/>
+  </g>
+
+  <!-- Crescent & 4-point star emblem -->
+  <path d="M408 148 C384 152, 370 174, 376 196 C382 218, 407 228, 428 218 C406 220, 391 206, 390 186 C389 168, 396 156, 408 148 Z" fill="url(#gold1)"/>
+  <path d="M430 164 L433 173 L442 176 L433 179 L430 188 L427 179 L418 176 L427 173 Z" fill="#2D7A4E" opacity="0.8"/>
+
+  <!-- Fine Editorial Captions -->
+  <text x="400" y="646" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="28" fill="#1A5634">Walimatul Aqiqah</text>
+  <text x="400" y="678" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="5" fill="#8C6808">SANCTUARY OF BLESSINGS</text>
+</svg>

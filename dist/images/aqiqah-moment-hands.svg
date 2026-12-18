@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="55%" stop-color="#F6FAF3"/>
+      <stop offset="100%" stop-color="#EFF6EE"/>
+    </linearGradient>
+    <radialGradient id="glow2" cx="50%" cy="46%" r="45%">
+      <stop offset="0%" stop-color="#E8C347" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#2D7A4E" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8C347"/>
+      <stop offset="50%" stop-color="#C89B1E"/>
+      <stop offset="100%" stop-color="#8C6808"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg2)"/>
+  <circle cx="400" cy="390" r="310" fill="url(#glow2)"/>
+  <rect x="76" y="76" width="648" height="648" rx="34" stroke="url(#gold2)" stroke-width="1.5" stroke-opacity="0.48"/>
+  <rect x="92" y="92" width="616" height="616" rx="26" stroke="#2D7A4E" stroke-width="1" stroke-opacity="0.2"/>
+
+  <!-- Two Flowing Intertwined Olive Branches (Symbolizing Parent & Child Bond) -->
+  <path d="M210 525 C270 430, 330 345, 415 260" stroke="#1A5634" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>
+  <path d="M590 525 C530 430, 470 345, 385 260" stroke="url(#gold2)" stroke-width="2" stroke-linecap="round" opacity="0.82"/>
+
+  <g>
+    <ellipse cx="268" cy="465" rx="34" ry="13" transform="rotate(-36 268 465)" fill="#89B996" opacity="0.68"/>
+    <ellipse cx="315" cy="402" rx="32" ry="12" transform="rotate(-24 315 402)" fill="#2D7A4E" opacity="0.54"/>
+    <ellipse cx="362" cy="336" rx="28" ry="11" transform="rotate(-14 362 336)" fill="#92BA54" opacity="0.62"/>
+    <ellipse cx="532" cy="465" rx="34" ry="13" transform="rotate(36 532 465)" fill="#EED376" opacity="0.7"/>
+    <ellipse cx="485" cy="402" rx="32" ry="12" transform="rotate(24 485 402)" fill="#89B996" opacity="0.58"/>
+    <ellipse cx="438" cy="336" rx="28" ry="11" transform="rotate(14 438 336)" fill="#D9AF2E" opacity="0.6"/>
+  </g>
+
+  <!-- Central Sacred Prayer Motif -->
+  <path d="M400 206 L405 222 L421 227 L405 232 L400 248 L395 232 L379 227 L395 222 Z" fill="url(#gold2)"/>
+  <line x1="250" y1="575" x2="550" y2="575" stroke="url(#gold2)" stroke-width="1.2" opacity="0.6"/>
+  <text x="400" y="618" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="30" fill="#13261B">Barakallahu Fiikum</text>
+  <text x="400" y="652" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="4" fill="#8C6808">AMANAH &amp; KASIH SAYANG KELUARGA</text>
+</svg>
