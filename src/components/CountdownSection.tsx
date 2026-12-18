@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
 import { InvitationData } from '../types/invitation';
-import { downloadIcsFile } from '../utils/calendar';
 
 interface CountdownSectionProps {
   data: InvitationData;
@@ -77,18 +75,6 @@ export const CountdownSection: React.FC<CountdownSectionProps> = ({ data }) => {
             )}
           </React.Fragment>
         ))}
-      </div>
-
-      {/* Minimal Inline Calendar Action */}
-      <div className="flex items-center justify-center text-[11px] font-semibold text-t-primary-dark">
-        <button
-          type="button"
-          onClick={() => downloadIcsFile(data)}
-          className="inline-flex items-center gap-1.5 hover:text-t-ink transition underline underline-offset-4 decoration-t-accent/50 cursor-pointer"
-        >
-          <Download className="w-3.5 h-3.5 text-t-accent-dark" />
-          Simpan ke Kalender (.ics)
-        </button>
       </div>
     </div>
   );

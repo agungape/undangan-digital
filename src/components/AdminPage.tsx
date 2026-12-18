@@ -487,14 +487,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   };
 
   const handleExportWishesCsv = () => {
-    const headers = ['Nama Tamu', 'Hubungan', 'Status Kehadiran', 'Jumlah Tamu', 'Ucapan & Doa', 'Waktu'];
+    const headers = ['Nama Tamu', 'Hubungan', 'Status Kehadiran', 'Ucapan & Doa', 'Waktu'];
     const escapeCsv = (val: string | number) => `"${String(val).replace(/"/g, '""')}"`;
     const rows = wishes.map((w) =>
       [
         escapeCsv(w.name),
         escapeCsv(w.relation),
         escapeCsv(w.attendance),
-        escapeCsv(w.guestCount),
         escapeCsv(w.message),
         escapeCsv(w.createdAt),
       ].join(',')
@@ -513,7 +512,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   };
 
   const statsHadir = wishes.filter((w) => w.attendance === 'hadir');
-  const totalTamuHadir = statsHadir.reduce((sum, w) => sum + w.guestCount, 0);
   const daysLeft = Math.max(
     0,
     Math.ceil((new Date(data.event.dateISO).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
@@ -706,8 +704,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     },
     {
       key: 'showCountdown',
-      title: 'Hitung Mundur & Simpan Kalender',
-      desc: 'Menampilkan timer mundur real-time beserta tombol simpan kalender (.ics).',
+      title: 'Hitung Mundur Acara (Countdown)',
+      desc: 'Menampilkan timer mundur hari, jam, menit, dan detik menuju waktu acara.',
     },
     {
       key: 'showMapEmbed',
@@ -1008,8 +1006,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1">
                   <p className="text-xs text-slate-500">Tamu Hadir</p>
                   <p className="font-serif text-2xl font-bold text-emerald-700">
-                    {totalTamuHadir}{' '}
-                    <span className="text-xs font-sans font-normal text-slate-500">orang</span>
+                    {statsHadir.length}{' '}
+                    <span className="text-xs font-sans font-normal text-slate-500">konfirmasi</span>
                   </p>
                 </div>
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1">
@@ -3002,7 +3000,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
                       Total Ucapan: <strong>{wishes.length}</strong> • Hadir:{' '}
-                      <strong>{statsHadir.length}</strong> undangan ({totalTamuHadir} orang)
+                      <strong>{statsHadir.length}</strong> tamu
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -3049,7 +3047,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               }`}
                             >
                               {wish.attendance === 'hadir'
-                                ? `Hadir (${wish.guestCount})`
+                                ? 'Hadir'
                                 : wish.attendance === 'ragu'
                                   ? 'InsyaAllah'
                                   : 'Berhalangan'}

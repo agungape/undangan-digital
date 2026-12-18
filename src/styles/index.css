@@ -500,27 +500,8 @@
     color-mix(in srgb, var(--t-accent) 68%, black) 100%
   );
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
     0 14px 32px -10px var(--t-shadow);
-}
-
-.gloss-button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.36) 45%,
-    rgba(255, 255, 255, 0.08) 55%,
-    transparent 75%
-  );
-  transform: translateX(-120%);
-  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.gloss-button:hover::after {
-  transform: translateX(120%);
 }
 
 .metallic-gift-card {
@@ -528,32 +509,14 @@
   overflow: hidden;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.94) 0%,
     var(--t-blush) 45%,
     var(--t-accent-light) 100%
   );
-  backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
     0 20px 44px -22px var(--t-shadow);
-}
-
-.metallic-gift-card::before {
-  content: "";
-  position: absolute;
-  top: -40%;
-  left: -30%;
-  width: 75%;
-  height: 180%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.42),
-    transparent
-  );
-  transform: rotate(22deg);
-  pointer-events: none;
 }
 
 .arch-frame {
@@ -571,49 +534,29 @@
   opacity: 0.45;
 }
 
-@keyframes foilShine {
-  0% {
-    background-position: 0% center;
-  }
-  100% {
-    background-position: 220% center;
-  }
-}
-
 .foil-text {
   background: linear-gradient(
-    110deg,
+    115deg,
     var(--t-accent) 0%,
-    var(--t-accent-dark) 22%,
-    #fff6dc 36%,
-    var(--t-accent-dark) 50%,
-    var(--t-accent) 72%,
-    #fff1cb 88%,
+    var(--t-accent-dark) 48%,
     var(--t-accent) 100%
   );
-  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: foilShine 9s linear infinite;
-  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4));
 }
 
 [data-theme="ivory"] .foil-text {
   background: linear-gradient(
-    110deg,
+    115deg,
     #184F30 0%,
-    #2D7A4E 24%,
-    #C59512 46%,
-    #E4BB34 56%,
-    #1A5634 78%,
-    #9E760D 100%
+    #2D7A4E 35%,
+    #B88812 72%,
+    #1A5634 100%
   );
-  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.88));
 }
 
 .silk-grain {

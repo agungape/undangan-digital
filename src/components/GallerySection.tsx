@@ -176,11 +176,11 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-black/15 to-transparent" />
 
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white text-[9px] sm:text-[10px] font-semibold tabular-nums">
+                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/55 text-white text-[9px] sm:text-[10px] font-semibold tabular-nums">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
 
-                <span className="absolute top-2 right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
+                <span className="absolute top-2 right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/55 text-white flex items-center justify-center opacity-85 group-hover:opacity-100 transition">
                   <ZoomIn className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 </span>
 

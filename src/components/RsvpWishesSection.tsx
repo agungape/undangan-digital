@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Minus, Plus, Send, Users } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { RsvpWish } from '../types/invitation';
 
 export interface WishSubmitResult {
@@ -31,7 +31,6 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
   const [name, setName] = useState(initialGuestName);
   const [relation, setRelation] = useState('Keluarga / Sahabat');
   const [attendance, setAttendance] = useState<'hadir' | 'ragu' | 'tidak_hadir'>('hadir');
-  const [guestCount, setGuestCount] = useState(2);
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitFeedback, setSubmitFeedback] = useState<{
@@ -58,7 +57,7 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
       name: name.trim(),
       relation: relation.trim() || 'Tamu Undangan',
       attendance,
-      guestCount: attendance === 'tidak_hadir' ? 0 : guestCount,
+      guestCount: attendance === 'tidak_hadir' ? 0 : 1,
       message: message.trim(),
       createdAt: new Date().toISOString(),
     };
@@ -113,11 +112,9 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
 
   const stats = useMemo(() => {
     const hadir = wishes.filter((w) => w.attendance === 'hadir');
-    const totalPeople = hadir.reduce((sum, w) => sum + w.guestCount, 0);
     return {
       totalWishes: wishes.length,
       hadirCount: hadir.length,
-      totalPeople,
     };
   }, [wishes]);
 
@@ -144,8 +141,7 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
           </span>
           <span className="h-3 w-px bg-t-accent/40" aria-hidden="true" />
           <span>
-            <strong style={{ color: 'var(--t-status-hadir)' }}>{stats.hadirCount}</strong> Hadir ({stats.totalPeople}{' '}
-            org)
+            <strong style={{ color: 'var(--t-status-hadir)' }}>{stats.hadirCount}</strong> Hadir
           </span>
         </div>
       </div>
@@ -231,41 +227,6 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
               </button>
             ))}
           </div>
-
-          {attendance !== 'tidak_hadir' && (
-            <div
-              style={{ backgroundColor: 'var(--t-chip-bg)' }}
-              className="flex items-center justify-between rounded-xl border border-t-accent/25 px-3.5 py-1.5"
-            >
-              <span className="text-xs font-semibold text-t-ink-soft flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-t-accent-dark" />
-                Jumlah Tamu
-              </span>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setGuestCount((c) => Math.max(1, c - 1))}
-                  style={{ backgroundColor: 'var(--t-input-bg)' }}
-                  className="w-6 h-6 rounded-lg border border-t-accent/40 flex items-center justify-center text-t-ink cursor-pointer"
-                  aria-label="Kurangi jumlah tamu"
-                >
-                  <Minus className="w-3 h-3" />
-                </button>
-                <span className="text-xs font-bold text-t-ink w-4 text-center tabular-nums">
-                  {guestCount}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setGuestCount((c) => Math.min(8, c + 1))}
-                  style={{ backgroundColor: 'var(--t-input-bg)' }}
-                  className="w-6 h-6 rounded-lg border border-t-accent/40 flex items-center justify-center text-t-ink cursor-pointer"
-                  aria-label="Tambah jumlah tamu"
-                >
-                  <Plus className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-          )}
 
           <div className="space-y-1.5">
             <textarea
@@ -376,7 +337,7 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
                     className="text-[10px] uppercase tracking-[0.12em] font-semibold shrink-0"
                   >
                     {wish.attendance === 'hadir'
-                      ? `Hadir · ${wish.guestCount}`
+                      ? 'Hadir'
                       : wish.attendance === 'ragu'
                         ? 'InsyaAllah'
                         : 'Berhalangan'}

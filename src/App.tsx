@@ -989,13 +989,13 @@ export const App: React.FC = () => {
       onPointerMove={handlePointerMove}
       className="h-[100dvh] w-full text-t-ink relative overflow-hidden select-none sm:select-auto"
     >
-      {/* 5 Crossfading Quiet-Luxury Silk Backgrounds + Fine Paper Grain */}
-      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+      {/* Crossfading Quiet-Luxury Silk Backgrounds (Base mood stays opaque to prevent alpha-bleed flash!) */}
+      <div className="fixed inset-0 z-0 pointer-events-none bg-t-bg" aria-hidden="true">
         {BG_MOOD_CLASSES.map((moodClass, idx) => (
           <div
             key={moodClass}
-            className={`absolute inset-0 transition-opacity duration-[1150ms] ease-in-out ${moodClass} ${
-              idx === activeMoodIdx ? 'opacity-100' : 'opacity-0'
+            className={`absolute inset-0 transition-opacity duration-[1250ms] ease-in-out ${moodClass} ${
+              idx === 0 || idx === activeMoodIdx ? 'opacity-100' : 'opacity-0'
             }`}
           />
         ))}
@@ -1003,24 +1003,24 @@ export const App: React.FC = () => {
 
         {/* Subtle Desktop Warm Champagne Candlelight Sheen */}
         <div
-          className="hidden md:block absolute inset-0 transition-opacity duration-500 opacity-75"
+          className="hidden md:block absolute inset-0 opacity-70"
           style={{
-            background: `radial-gradient(620px circle at ${pointerGlow.x}% ${pointerGlow.y}%, rgba(214, 177, 115, 0.14), transparent 68%)`,
+            background: `radial-gradient(620px circle at ${pointerGlow.x}% ${pointerGlow.y}%, rgba(214, 177, 115, 0.12), transparent 68%)`,
           }}
         />
 
-        {/* Diffuse Parallax Daylight Washes (No Sharp Circles!) */}
+        {/* Diffuse Parallax Daylight Washes (Pure Radial Gradient without heavy blur filter raster flash!) */}
         <div
-          className="animate-orb-a absolute -top-36 -left-32 w-[36rem] h-[36rem] rounded-full blur-[110px] opacity-50 transition-transform duration-[1100ms] ease-out"
+          className="animate-orb-a absolute -top-36 -left-32 w-[38rem] h-[38rem] rounded-full opacity-55 transition-transform duration-[1300ms] ease-out"
           style={{
-            backgroundColor: 'var(--t-glow-a)',
+            background: 'radial-gradient(circle, var(--t-glow-a) 0%, transparent 68%)',
             transform: `translate3d(${safeActiveIndex * 24}px, ${safeActiveIndex * 18}px, 0)`,
           }}
         />
         <div
-          className="animate-orb-b absolute -bottom-36 -right-32 w-[38rem] h-[38rem] rounded-full blur-[110px] opacity-48 transition-transform duration-[1100ms] ease-out"
+          className="animate-orb-b absolute -bottom-36 -right-32 w-[40rem] h-[40rem] rounded-full opacity-52 transition-transform duration-[1300ms] ease-out"
           style={{
-            backgroundColor: 'var(--t-glow-b)',
+            background: 'radial-gradient(circle, var(--t-glow-b) 0%, transparent 68%)',
             transform: `translate3d(${safeActiveIndex * -26}px, ${safeActiveIndex * -16}px, 0)`,
           }}
         />

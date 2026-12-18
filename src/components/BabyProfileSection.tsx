@@ -124,7 +124,7 @@ export const BabyProfileSection: React.FC<BabyProfileSectionProps> = ({ data, gu
       </div>
 
       {/* Whisper-Subtle Swipe Indicator */}
-      <div className="flex flex-col items-center gap-1 text-t-ink-subtle animate-scroll-cue">
+      <div className="pt-8 sm:pt-12 mt-2 sm:mt-4 flex flex-col items-center gap-1.5 text-t-ink-subtle animate-scroll-cue">
         <span className="text-[9px] uppercase tracking-[0.32em] font-medium">
           Geser untuk melanjutkan
         </span>
