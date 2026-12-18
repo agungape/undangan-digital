@@ -291,7 +291,7 @@ export const GuestLinkGeneratorPanel: React.FC<GuestLinkGeneratorPanelProps> = (
                 rows={8}
                 value={data.shareTemplate.whatsappMessage}
                 onChange={(e) => updateWhatsappMessage(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-mono leading-relaxed focus:outline-none focus:border-slate-400"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs leading-relaxed focus:outline-none focus:border-slate-400"
               />
               <div className="flex flex-wrap gap-1.5">
                 {TEMPLATE_VARIABLES.map((v) => (

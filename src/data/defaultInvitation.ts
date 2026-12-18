@@ -159,11 +159,9 @@ Yth. *[NAMA_TAMU]*
 
 Dengan penuh rasa syukur atas kelahiran buah hati tercinta kami, *[NAMA_BAYI]*, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara Tasyakuran Aqiqah yang InsyaAllah akan dilaksanakan pada:
 
-\`\`\`
-Hari/Tgl : [TANGGAL_ACARA]
-Pukul    : [WAKTU_ACARA]
-Tempat   : [LOKASI_ACARA]
-\`\`\`
+▪ *Hari / Tanggal :* [TANGGAL_ACARA]
+▪ *Pukul / Waktu :* [WAKTU_ACARA]
+▪ *Lokasi Acara :* [LOKASI_ACARA]
 
 Detail undangan lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:
 [LINK_UNDANGAN]

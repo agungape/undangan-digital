@@ -110,11 +110,11 @@ export function normalizeInvitationData(
       whatsappMessage: (() => {
         const msg = rawShare.whatsappMessage;
         if (!msg) return DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage;
-        // Auto-upgrade unmodified legacy template so colons render aligned in WhatsApp
-        if (
-          msg.includes('Hari/Tgl : [TANGGAL_ACARA]\nPukul    : [WAKTU_ACARA]\nTempat   : [LOKASI_ACARA]') &&
-          !msg.includes('```')
-        ) {
+        const legacyPlainBlock =
+          'Hari/Tgl : [TANGGAL_ACARA]\nPukul    : [WAKTU_ACARA]\nTempat   : [LOKASI_ACARA]';
+        const legacyMonoBlock = `\`\`\`\n${legacyPlainBlock}\n\`\`\``;
+        // Auto-upgrade untouched system default templates to unified uniform-font format
+        if (msg.includes(legacyMonoBlock) || msg.includes(legacyPlainBlock)) {
           return DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage;
         }
         return msg;
