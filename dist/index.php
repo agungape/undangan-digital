@@ -202,32 +202,34 @@ $datePhrase = $dateDisplay !== '' ? " pada {$dateDisplay}" : '';
 $venuePhrase = $venueName !== '' ? " di {$venueName}" : '';
 $guestPrefix = $guestName !== '' ? "Kepada Yth. {$guestName}. " : '';
 
+$babyDisplayName = $fullName !== '' ? $fullName : $nickname;
+
 if ($isAdminPath) {
-    $pageTitle = $fullName !== '' ? "Admin Undangan — {$fullName}" : 'Admin Undangan Digital Aqiqah';
-    $pageDescription = $fullName !== ''
-        ? "Halaman pengaturan pemilik acara undangan digital aqiqah {$fullName}."
+    $pageTitle = $babyDisplayName !== '' ? "Admin Undangan — {$babyDisplayName}" : 'Admin Undangan Digital Aqiqah';
+    $pageDescription = $babyDisplayName !== ''
+        ? "Halaman pengaturan pemilik acara undangan digital aqiqah {$babyDisplayName}."
         : 'Halaman pengaturan pemilik acara undangan digital aqiqah.';
 } elseif ($isGuestGeneratorPath) {
-    $pageTitle = $fullName !== ''
-        ? "Generator Link Tamu — {$fullName}"
+    $pageTitle = $babyDisplayName !== ''
+        ? "Generator Link Tamu — {$babyDisplayName}"
         : 'Generator Link Tamu & Template Pesan';
-    $pageDescription = $fullName !== ''
-        ? "Atur nama tamu umum, template pesan WhatsApp, dan tautan khusus tamu untuk undangan Aqiqah {$fullName}."
+    $pageDescription = $babyDisplayName !== ''
+        ? "Atur nama tamu umum, template pesan WhatsApp, dan tautan khusus tamu untuk undangan Aqiqah {$babyDisplayName}."
         : 'Atur nama tamu umum, template pesan WhatsApp, dan buat link khusus tamu undangan.';
 } elseif ($isCatalogPath) {
-    $shortName = $nickname !== '' ? $nickname : $fullName;
+    $shortName = $nickname !== '' ? $nickname : $babyDisplayName;
     $pageTitle = $shortName !== ''
         ? "Katalog Tema Undangan Aqiqah — {$shortName}"
         : 'Katalog Tema Undangan Aqiqah';
-    $pageDescription = $fullName !== ''
-        ? "Pilih dan pratinjau langsung tema eksklusif undangan digital Tasyakuran Aqiqah {$fullName}."
+    $pageDescription = $babyDisplayName !== ''
+        ? "Pilih dan pratinjau langsung tema eksklusif undangan digital Tasyakuran Aqiqah {$babyDisplayName}."
         : 'Pilih dan pratinjau langsung koleksi tema undangan digital Tasyakuran Aqiqah.';
 } else {
-    if ($fullName !== '') {
+    if ($babyDisplayName !== '') {
         $pageTitle = $guestName !== ''
-            ? "Undangan Tasyakuran Aqiqah {$fullName} — Kepada Yth. {$guestName}"
-            : "Undangan Tasyakuran Aqiqah — {$fullName}";
-        $pageDescription = "{$guestPrefix}Dengan memohon rahmat & ridho Allah SWT, kami mengundang Anda pada acara {$eventTitle} {$fullName}{$parentsPhrase}{$datePhrase}{$venuePhrase}.";
+            ? "Undangan Tasyakuran Aqiqah {$babyDisplayName} — Kepada Yth. {$guestName}"
+            : "Undangan Tasyakuran Aqiqah — {$babyDisplayName}";
+        $pageDescription = "{$guestPrefix}Dengan memohon rahmat & ridho Allah SWT, kami mengundang Anda pada acara {$eventTitle} {$babyDisplayName}{$parentsPhrase}{$datePhrase}{$venuePhrase}.";
     } else {
         $pageTitle = $guestName !== ''
             ? "Undangan Tasyakuran Aqiqah — Kepada Yth. {$guestName}"

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, RotateCcw, Send } from 'lucide-react';
 import { DEFAULT_INVITATION_DATA } from '../data/defaultInvitation';
 import { InvitationData } from '../types/invitation';
-import { buildGuestInvitationUrl } from '../utils/storage';
+import { buildGuestInvitationUrl, getBabyDisplayName } from '../utils/storage';
 
 interface GuestLinkGeneratorPanelProps {
   data: InvitationData;
@@ -70,15 +70,24 @@ export const GuestLinkGeneratorPanel: React.FC<GuestLinkGeneratorPanelProps> = (
       .map((part) => part.trim().replace(/,+\s*$/, ''))
       .filter(Boolean)
       .join(', ');
+    const babyDisplayName = getBabyDisplayName(data.baby);
+    const babyNickname = data.baby.nickname.trim() || babyDisplayName;
+    const parentsLabel = [
+      data.parents.fatherName.trim() ? `Bapak ${data.parents.fatherName.trim()}` : '',
+      data.parents.motherName.trim() ? `Ibu ${data.parents.motherName.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join(' & ');
 
     const filled = data.shareTemplate.whatsappMessage
-      .replace(/\[NAMA_TAMU\]/g, guestName)
-      .replace(/\[NAMA_BAYI\]/g, data.baby.fullName)
-      .replace(/\[TANGGAL_ACARA\]/g, data.event.dateDisplay)
-      .replace(/\[WAKTU_ACARA\]/g, data.event.timeDisplay)
+      .replace(/\[NAMA_TAMU\]/g, guestName.trim())
+      .replace(/\[NAMA_BAYI\]/g, babyDisplayName)
+      .replace(/\[NAMA_PANGGILAN\]/g, babyNickname)
+      .replace(/\[TANGGAL_ACARA\]/g, data.event.dateDisplay.trim())
+      .replace(/\[WAKTU_ACARA\]/g, data.event.timeDisplay.trim())
       .replace(/\[LOKASI_ACARA\]/g, locationLabel)
       .replace(/\[LINK_UNDANGAN\]/g, inviteUrl)
-      .replace(/\[NAMA_ORTU\]/g, `Bapak ${data.parents.fatherName} & Ibu ${data.parents.motherName}`);
+      .replace(/\[NAMA_ORTU\]/g, parentsLabel);
 
     return `https://wa.me/?text=${encodeURIComponent(filled)}`;
   };

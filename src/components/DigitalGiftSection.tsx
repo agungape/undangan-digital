@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Copy, Heart, Package, Send, Settings2 } from 'lucide-react';
 import { InvitationData } from '../types/invitation';
+import { getBabyDisplayName } from '../utils/storage';
 
 interface DigitalGiftSectionProps {
   data: InvitationData;
@@ -25,7 +26,7 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
   };
 
   const whatsappConfirmUrl = `https://wa.me/${data.gift.whatsappConfirmNumber}?text=${encodeURIComponent(
-    `Assalamu'alaikum, saya ingin mengonfirmasi pengiriman tanda kasih/kado untuk Aqiqah ananda ${data.baby.fullName}.`
+    `Assalamu'alaikum, saya ingin mengonfirmasi pengiriman tanda kasih/kado untuk Aqiqah ananda ${getBabyDisplayName(data.baby)}.`
   )}`;
 
   const giftTabs: Array<{ id: string; label: string }> = [

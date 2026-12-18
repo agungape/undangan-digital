@@ -28,6 +28,7 @@ import {
   verifyServerPin,
 } from './utils/serverSync';
 import {
+  getBabyDisplayName,
   getUrlState,
   loadAamiinCount,
   loadInvitationData,
@@ -369,7 +370,7 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const babyFullName = displayData.baby.fullName?.trim() || 'Buah Hati Tercinta';
+    const babyFullName = getBabyDisplayName(displayData.baby);
     const babyNickname = displayData.baby.nickname?.trim() || babyFullName;
     const childLabel = /\bputra\b/i.test(displayData.baby.childOrder)
       ? 'Putra'

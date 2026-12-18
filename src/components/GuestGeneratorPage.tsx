@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ExternalLink, Link2, Loader2, Lock, Save } from 'lucide-react';
 import { InvitationData } from '../types/invitation';
 import { SaveSyncStatus, ServerConnectionStatus } from '../utils/serverSync';
+import { getBabyDisplayName } from '../utils/storage';
 import { GuestLinkGeneratorPanel } from './GuestLinkGeneratorPanel';
 
 interface GuestGeneratorPageProps {
@@ -140,7 +141,7 @@ export const GuestGeneratorPage: React.FC<GuestGeneratorPageProps> = ({
               <h1 className="font-serif text-base sm:text-lg font-bold text-slate-900 truncate">
                 Sebar Undangan
               </h1>
-              <p className="text-[11px] text-slate-500 truncate">{data.baby.fullName}</p>
+              <p className="text-[11px] text-slate-500 truncate">{getBabyDisplayName(data.baby)}</p>
             </div>
           </div>
 

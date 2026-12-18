@@ -354,6 +354,13 @@ export function buildGuestInvitationUrl(guestName: string, sessionLabel?: string
   return url.toString();
 }
 
+export function getBabyDisplayName(
+  baby: Pick<InvitationData['baby'], 'fullName' | 'nickname'>,
+  fallback = 'Buah Hati Tercinta'
+): string {
+  return baby.fullName.trim() || baby.nickname.trim() || fallback;
+}
+
 export function getHeadingFontClass(style: HeadingFontStyle, size: 'cover' | 'hero' = 'cover'): string {
   if (style === 'serif') {
     return size === 'hero'
