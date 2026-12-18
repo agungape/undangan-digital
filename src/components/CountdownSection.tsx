@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { CalendarPlus, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { InvitationData } from '../types/invitation';
-import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
+import { downloadIcsFile } from '../utils/calendar';
 
 interface CountdownSectionProps {
   data: InvitationData;
@@ -79,27 +79,15 @@ export const CountdownSection: React.FC<CountdownSectionProps> = ({ data }) => {
         ))}
       </div>
 
-      {/* Minimal Inline Calendar Actions */}
-      <div className="flex items-center justify-center gap-4 text-[11px] font-semibold text-t-primary-dark">
-        <a
-          href={buildGoogleCalendarUrl(data)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 hover:text-t-ink transition underline underline-offset-4 decoration-t-accent/50"
-        >
-          <CalendarPlus className="w-3.5 h-3.5 text-t-accent-dark" />
-          Google Calendar
-        </a>
-        <span className="text-t-accent/50" aria-hidden="true">
-          ·
-        </span>
+      {/* Minimal Inline Calendar Action */}
+      <div className="flex items-center justify-center text-[11px] font-semibold text-t-primary-dark">
         <button
           type="button"
           onClick={() => downloadIcsFile(data)}
           className="inline-flex items-center gap-1.5 hover:text-t-ink transition underline underline-offset-4 decoration-t-accent/50 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5 text-t-accent-dark" />
-          Unduh .ics
+          Simpan ke Kalender (.ics)
         </button>
       </div>
     </div>

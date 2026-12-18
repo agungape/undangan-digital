@@ -357,7 +357,7 @@ export const App: React.FC = () => {
       if (transitionTimerRef.current !== null) {
         window.clearTimeout(transitionTimerRef.current);
       }
-      const lockMs = isPeel ? 1110 : 840;
+      const lockMs = isPeel ? 1380 : 1260;
       transitionTimerRef.current = window.setTimeout(() => {
         setExitingIndex(null);
         isTransitioningRef.current = false;
@@ -905,7 +905,7 @@ export const App: React.FC = () => {
     const moodIdx = PAGE_MOOD_MAP[page.id] ?? 0;
     // Keep inner elements frozen on outgoing sheet so exit stays crisp, while allowing incoming pages' icons & cards to blossom
     const suppressInnerAnim = role === 'out';
-    const hasOwnOpaqueGround = Boolean(exitingPage);
+    const hasOwnOpaqueGround = isPeel || Boolean(exitingPage);
     const classicAnim =
       !isPeel && exitingPage
         ? getStageAnimClass(displayData.appearance.transitionStyle, role, transitionDir)
@@ -1106,7 +1106,7 @@ export const App: React.FC = () => {
           <div
             ref={cascadeScrollRef}
             onScroll={handleCascadeScroll}
-            className="stage-content relative z-[4] h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
+            className="stage-content cascade-mode relative z-[4] h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
           >
             {activePages.map((page, idx) => (
               <React.Fragment key={`cascade-${page.id}`}>

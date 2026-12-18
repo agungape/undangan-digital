@@ -329,8 +329,6 @@
 .editorial-sheet {
   position: relative;
   background: linear-gradient(165deg, var(--t-glass-strong) 0%, var(--t-glass) 100%);
-  backdrop-filter: blur(20px) saturate(125%);
-  -webkit-backdrop-filter: blur(20px) saturate(125%);
   border: 1px solid var(--t-glass-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 236, 200, 0.18),
@@ -370,8 +368,6 @@
 .editorial-btn-ghost {
   color: var(--t-ink);
   background: var(--t-chip-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--t-glass-border);
   transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
 }
@@ -478,8 +474,6 @@
     var(--t-glass) 52%,
     rgba(255, 255, 255, 0.03) 100%
   );
-  backdrop-filter: blur(22px) saturate(130%);
-  -webkit-backdrop-filter: blur(22px) saturate(130%);
   border: 1px solid var(--t-glass-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 236, 200, 0.2),
@@ -489,8 +483,6 @@
 
 .pearl-pill {
   background: linear-gradient(135deg, var(--t-glass-strong) 0%, var(--t-glass) 100%);
-  backdrop-filter: blur(16px) saturate(130%);
-  -webkit-backdrop-filter: blur(16px) saturate(130%);
   border: 1px solid var(--t-glass-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 236, 200, 0.18),
@@ -764,24 +756,14 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* Disable backdrop-filter during active clip-path animation so iOS/Android never escape clipping */
-.peel-busy .editorial-sheet,
-.peel-busy .pearl-glass,
-.peel-busy .pearl-pill,
-.peel-busy .editorial-btn-ghost {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  background: var(--t-glass-strong) !important;
-}
-
 .peel-top-next {
   will-change: clip-path;
-  animation: peelClipNext 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+  animation: peelClipNext 1.35s cubic-bezier(0.22, 0.88, 0.32, 1) both;
 }
 
 .peel-top-prev {
   will-change: clip-path;
-  animation: peelClipPrev 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+  animation: peelClipPrev 1.35s cubic-bezier(0.22, 0.88, 0.32, 1) both;
 }
 
 .peel-under-shade-next,
@@ -795,11 +777,11 @@
 }
 
 .peel-under-shade-next {
-  animation: peelShadeNext 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+  animation: peelShadeNext 1.35s cubic-bezier(0.22, 0.88, 0.32, 1) both;
 }
 
 .peel-under-shade-prev {
-  animation: peelShadePrev 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+  animation: peelShadePrev 1.35s cubic-bezier(0.22, 0.88, 0.32, 1) both;
 }
 
 /* Single GPU-composited container moving at locked 60-120fps via translate3d */
@@ -814,11 +796,11 @@
 }
 
 .peel-roll-next {
-  animation: peelRollNext 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+  animation: peelRollNext 1.35s cubic-bezier(0.22, 0.88, 0.32, 1) both;
 }
 
 .peel-roll-prev {
-  animation: peelRollPrev 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+  animation: peelRollPrev 1.35s cubic-bezier(0.22, 0.88, 0.32, 1) both;
 }
 
 /* Soft ambient crease shadow cast leftward onto the page being peeled */
@@ -1004,20 +986,20 @@
    2-5. Additional Selectable Luxury Transitions
    ===================================================== */
 @keyframes stageDepthInNext {
-  0% { opacity: 0; transform: translate3d(0, 44px, 0) scale(0.97); filter: blur(7px); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+  0% { opacity: 0; transform: translate3d(0, 52px, 0) scale(0.965); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes stageDepthOutNext {
-  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
-  100% { opacity: 0; transform: translate3d(0, -40px, 0) scale(0.955); filter: blur(7px); }
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, -48px, 0) scale(0.955); }
 }
 @keyframes stageDepthInPrev {
-  0% { opacity: 0; transform: translate3d(0, -44px, 0) scale(0.97); filter: blur(7px); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+  0% { opacity: 0; transform: translate3d(0, -52px, 0) scale(0.965); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes stageDepthOutPrev {
-  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
-  100% { opacity: 0; transform: translate3d(0, 40px, 0) scale(0.955); filter: blur(7px); }
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 48px, 0) scale(0.955); }
 }
 
 @keyframes stageSlideInNext {
@@ -1038,111 +1020,233 @@
 }
 
 @keyframes stageFadeIn {
-  0% { opacity: 0; transform: scale(1.03); filter: blur(6px); }
-  100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+  0% { opacity: 0; transform: scale(1.035); }
+  100% { opacity: 1; transform: scale(1); }
 }
 @keyframes stageFadeOut {
-  0% { opacity: 1; transform: scale(1); filter: blur(0px); }
-  100% { opacity: 0; transform: scale(0.96); filter: blur(6px); }
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.96); }
 }
 
 @keyframes stageCurtainInNext {
-  0% { opacity: 0; transform: translate3d(0, 52px, 0); clip-path: inset(12% 0 0 0); }
+  0% { opacity: 0; transform: translate3d(0, 56px, 0); clip-path: inset(12% 0 0 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
 }
 @keyframes stageCurtainOutNext {
   0% { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
-  100% { opacity: 0; transform: translate3d(0, -35px, 0); clip-path: inset(0 0 18% 0); }
+  100% { opacity: 0; transform: translate3d(0, -40px, 0); clip-path: inset(0 0 18% 0); }
 }
 @keyframes stageCurtainInPrev {
-  0% { opacity: 0; transform: translate3d(0, -52px, 0); clip-path: inset(0 0 12% 0); }
+  0% { opacity: 0; transform: translate3d(0, -56px, 0); clip-path: inset(0 0 12% 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
 }
 @keyframes stageCurtainOutPrev {
   0% { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
-  100% { opacity: 0; transform: translate3d(0, 35px, 0); clip-path: inset(18% 0 0 0); }
+  100% { opacity: 0; transform: translate3d(0, 40px, 0); clip-path: inset(18% 0 0 0); }
 }
 
-.stage-depth-in-next { animation: stageDepthInNext 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-depth-out-next { animation: stageDepthOutNext 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-depth-in-prev { animation: stageDepthInPrev 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-depth-out-prev { animation: stageDepthOutPrev 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-depth-in-next { animation: stageDepthInNext 1.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-depth-out-next { animation: stageDepthOutNext 1.05s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-depth-in-prev { animation: stageDepthInPrev 1.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-depth-out-prev { animation: stageDepthOutPrev 1.05s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-.stage-slide-in-next { animation: stageSlideInNext 0.78s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-slide-out-next { animation: stageSlideOutNext 0.78s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-slide-in-prev { animation: stageSlideInPrev 0.78s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-slide-out-prev { animation: stageSlideOutPrev 0.78s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-slide-in-next { animation: stageSlideInNext 1.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-slide-out-next { animation: stageSlideOutNext 1.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-slide-in-prev { animation: stageSlideInPrev 1.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-slide-out-prev { animation: stageSlideOutPrev 1.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-.stage-fade-in { animation: stageFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-fade-out { animation: stageFadeOut 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-fade-in { animation: stageFadeIn 1.25s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-fade-out { animation: stageFadeOut 1.05s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-.stage-curtain-in-next { animation: stageCurtainInNext 0.84s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-curtain-out-next { animation: stageCurtainOutNext 0.74s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-curtain-in-prev { animation: stageCurtainInPrev 0.84s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stage-curtain-out-prev { animation: stageCurtainOutPrev 0.74s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-curtain-in-next { animation: stageCurtainInNext 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-curtain-out-next { animation: stageCurtainOutNext 1.05s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-curtain-in-prev { animation: stageCurtainInPrev 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stage-curtain-out-prev { animation: stageCurtainOutPrev 1.05s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 /* =====================================================
-   6. CONTINUOUS TOP-TO-BOTTOM SCROLL CASCADE REVEAL
+   6. CONTINUOUS TOP-TO-BOTTOM SCROLL CASCADE (SLOW IN & OUT, ZERO FLASH)
    ===================================================== */
+.cascade-mode .scroll-reveal,
+.cascade-mode .scroll-stagger,
+.cascade-mode .scroll-stagger-right,
+.cascade-mode .ink-seq-1,
+.cascade-mode .ink-seq-2,
+.cascade-mode .ink-seq-3,
+.cascade-mode .ink-seq-4,
+.cascade-mode section .editorial-sheet:not(.gallery-tile),
+.cascade-mode section svg {
+  animation: none !important;
+}
+
 .cascade-section {
   transition:
-    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform, filter;
+    opacity 1.45s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
 }
 
-.cascade-section[data-stage='0'] {
+.cascade-section[data-flow='below'] {
   opacity: 0;
-  transform: translate3d(0, 64px, 0) scale(0.94);
-  filter: blur(8px);
+  transform: translate3d(0, 72px, 0) scale(0.95);
 }
 
-.cascade-section:not([data-stage='2']) .scroll-reveal,
-.cascade-section:not([data-stage='2']) .scroll-stagger,
-.cascade-section:not([data-stage='2']) .scroll-stagger-right,
-.cascade-section:not([data-stage='2']) .ink-seq-1,
-.cascade-section:not([data-stage='2']) .ink-seq-2,
-.cascade-section:not([data-stage='2']) .ink-seq-3,
-.cascade-section:not([data-stage='2']) .ink-seq-4,
-.cascade-section:not([data-stage='2']) .editorial-sheet:not(.gallery-tile),
-.cascade-section:not([data-stage='2']) section svg {
-  animation: none !important;
-  opacity: 0;
+.cascade-section[data-flow='peek-below'] {
+  opacity: 0.38;
+  transform: translate3d(0, 38px, 0) scale(0.975);
 }
 
-.cascade-section[data-stage='1'] {
-  opacity: 0.45;
-  transform: translate3d(0, 32px, 0) scale(0.975);
-  filter: blur(3px);
-}
-
-.cascade-section[data-stage='2'] {
+.cascade-section[data-flow='center'] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0px);
+}
+
+.cascade-section[data-flow='peek-above'] {
+  opacity: 0.38;
+  transform: translate3d(0, -34px, 0) scale(0.975);
+}
+
+.cascade-section[data-flow='above'] {
+  opacity: 0;
+  transform: translate3d(0, -68px, 0) scale(0.95);
+}
+
+/* Slow, staggered CSS transition for cards, text, and icons inside Scroll Cascade */
+.cascade-section .scroll-reveal,
+.cascade-section .scroll-stagger,
+.cascade-section .scroll-stagger-right,
+.cascade-section .ink-seq-1,
+.cascade-section .ink-seq-2,
+.cascade-section .ink-seq-3,
+.cascade-section .ink-seq-4,
+.cascade-section section .editorial-sheet:not(.gallery-tile),
+.cascade-section section svg {
+  transition:
+    opacity 1.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cascade-section[data-flow='below'] .scroll-reveal,
+.cascade-section[data-flow='below'] .scroll-stagger,
+.cascade-section[data-flow='below'] .scroll-stagger-right,
+.cascade-section[data-flow='below'] .ink-seq-1,
+.cascade-section[data-flow='below'] .ink-seq-2,
+.cascade-section[data-flow='below'] .ink-seq-3,
+.cascade-section[data-flow='below'] .ink-seq-4,
+.cascade-section[data-flow='peek-below'] .scroll-reveal,
+.cascade-section[data-flow='peek-below'] .scroll-stagger,
+.cascade-section[data-flow='peek-below'] .scroll-stagger-right,
+.cascade-section[data-flow='peek-below'] .ink-seq-1,
+.cascade-section[data-flow='peek-below'] .ink-seq-2,
+.cascade-section[data-flow='peek-below'] .ink-seq-3,
+.cascade-section[data-flow='peek-below'] .ink-seq-4 {
+  opacity: 0.15;
+  transform: translate3d(0, 28px, 0);
+}
+
+.cascade-section[data-flow='below'] section .editorial-sheet:not(.gallery-tile),
+.cascade-section[data-flow='peek-below'] section .editorial-sheet:not(.gallery-tile) {
+  opacity: 0.12;
+  transform: translate3d(0, 38px, 0) scale(0.94);
+}
+
+.cascade-section[data-flow='below'] section svg,
+.cascade-section[data-flow='peek-below'] section svg {
+  opacity: 0.15;
+  transform: scale(0.68) translate3d(0, 12px, 0);
+}
+
+.cascade-section[data-flow='peek-above'] .scroll-reveal,
+.cascade-section[data-flow='peek-above'] .scroll-stagger,
+.cascade-section[data-flow='peek-above'] .scroll-stagger-right,
+.cascade-section[data-flow='peek-above'] .ink-seq-1,
+.cascade-section[data-flow='peek-above'] .ink-seq-2,
+.cascade-section[data-flow='peek-above'] .ink-seq-3,
+.cascade-section[data-flow='peek-above'] .ink-seq-4,
+.cascade-section[data-flow='above'] .scroll-reveal,
+.cascade-section[data-flow='above'] .scroll-stagger,
+.cascade-section[data-flow='above'] .scroll-stagger-right,
+.cascade-section[data-flow='above'] .ink-seq-1,
+.cascade-section[data-flow='above'] .ink-seq-2,
+.cascade-section[data-flow='above'] .ink-seq-3,
+.cascade-section[data-flow='above'] .ink-seq-4 {
+  opacity: 0.15;
+  transform: translate3d(0, -26px, 0);
+}
+
+.cascade-section[data-flow='peek-above'] .editorial-sheet:not(.gallery-tile),
+.cascade-section[data-flow='above'] .editorial-sheet:not(.gallery-tile) {
+  opacity: 0.12;
+  transform: translate3d(0, -32px, 0) scale(0.95);
+}
+
+.cascade-section[data-flow='peek-above'] section svg,
+.cascade-section[data-flow='above'] section svg {
+  opacity: 0.2;
+  transform: scale(0.8) translate3d(0, -14px, 0);
+}
+
+.cascade-section[data-flow='center'] .scroll-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 80ms;
+}
+
+.cascade-section[data-flow='center'] .scroll-stagger,
+.cascade-section[data-flow='center'] .ink-seq-1 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 180ms;
+}
+
+.cascade-section[data-flow='center'] .scroll-stagger-right,
+.cascade-section[data-flow='center'] .ink-seq-2 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 280ms;
+}
+
+.cascade-section[data-flow='center'] .ink-seq-3 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 380ms;
+}
+
+.cascade-section[data-flow='center'] .ink-seq-4 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 480ms;
+}
+
+.cascade-section[data-flow='center'] section .editorial-sheet:not(.gallery-tile) {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition-delay: 220ms;
+}
+
+.cascade-section[data-flow='center'] section svg {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+  transition-delay: 340ms;
 }
 
 /* =====================================================
-   7. CARD, ICON & GALLERY ALL-IN-ONE-PAGE TRANSITIONS
+   7. CARD, ICON & GALLERY ALL-IN-ONE-PAGE TRANSITIONS (PAGED & GALLERY)
    ===================================================== */
 @keyframes cardRiseIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 30px, 0) scale(0.94);
-    filter: blur(5px);
+    transform: translate3d(0, 34px, 0) scale(0.94);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0px);
   }
 }
 
 @keyframes iconPopIn {
   0% {
     opacity: 0;
-    transform: scale(0.5) rotate(-14deg);
+    transform: scale(0.58) rotate(-10deg);
   }
   100% {
     opacity: 1;
@@ -1150,16 +1254,16 @@
   }
 }
 
-.stage-content:not(.layer-static) section .editorial-sheet:not(.gallery-tile) {
-  animation: cardRiseIn 0.88s cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+.stage-content:not(.layer-static):not(.cascade-mode) section .editorial-sheet:not(.gallery-tile) {
+  animation: cardRiseIn 1.3s cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
 }
 
-.stage-content:not(.layer-static) section svg {
-  animation: iconPopIn 0.68s cubic-bezier(0.34, 1.4, 0.64, 1) 300ms both;
+.stage-content:not(.layer-static):not(.cascade-mode) section svg {
+  animation: iconPopIn 1.05s cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
 }
 
-.stage-content:not(.layer-static) section .animate-heart-rise svg {
-  animation: none;
+.stage-content section .animate-heart-rise svg {
+  animation: none !important;
 }
 
 .layer-static .editorial-sheet:not(.gallery-tile),
@@ -1169,32 +1273,29 @@
 
 .gallery-tile {
   transition:
-    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.3s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.4s ease,
     border-color 0.4s ease;
-  will-change: opacity, transform, filter;
+  will-change: opacity, transform;
 }
 
 .gallery-tile[data-shown='false'] {
   opacity: 0;
-  transform: translate3d(0, 38px, 0) scale(0.88);
-  filter: blur(6px);
+  transform: translate3d(0, 42px, 0) scale(0.89);
 }
 
 .gallery-tile[data-shown='true'] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0px);
 }
 
 .gallery-tile-img {
-  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .gallery-tile[data-shown='false'] .gallery-tile-img {
-  transform: scale(1.16);
+  transform: scale(1.13);
 }
 
 .gallery-tile[data-shown='true'] .gallery-tile-img {
@@ -1205,11 +1306,11 @@
   transform: scale(1.06);
 }
 
-/* Unified Editorial Entrance (used cleanly on initial Cover opening, pure GPU) */
+/* Unified Editorial Entrance (used cleanly on initial Cover opening & paged mode) */
 @keyframes inkEmerge {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 18px, 0);
   }
   100% {
     opacity: 1;
@@ -1218,25 +1319,25 @@
 }
 
 .scroll-reveal {
-  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: inkEmerge 1.15s cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
 }
 .scroll-stagger {
-  animation: inkEmerge 0.78s cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+  animation: inkEmerge 1.2s cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
 }
 .scroll-stagger-right {
-  animation: inkEmerge 0.78s cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+  animation: inkEmerge 1.2s cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
 }
 .ink-seq-1 {
-  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+  animation: inkEmerge 1.15s cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
 }
 .ink-seq-2 {
-  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+  animation: inkEmerge 1.15s cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
 }
 .ink-seq-3 {
-  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+  animation: inkEmerge 1.15s cubic-bezier(0.16, 1, 0.3, 1) 500ms both;
 }
 .ink-seq-4 {
-  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+  animation: inkEmerge 1.15s cubic-bezier(0.16, 1, 0.3, 1) 600ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {

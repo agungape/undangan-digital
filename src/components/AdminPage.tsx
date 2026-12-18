@@ -707,7 +707,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     {
       key: 'showCountdown',
       title: 'Hitung Mundur & Simpan Kalender',
-      desc: 'Menampilkan timer mundur real-time beserta tombol Google Calendar & .ics.',
+      desc: 'Menampilkan timer mundur real-time beserta tombol simpan kalender (.ics).',
     },
     {
       key: 'showMapEmbed',

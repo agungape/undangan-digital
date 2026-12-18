@@ -57,7 +57,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
           const target = entry.target as HTMLElement;
           const id = target.dataset.photoId;
           if (!id) continue;
-          const delayMs = 90 + (batchRank % 6) * 145;
+          const delayMs = 150 + (batchRank % 6) * 210;
           batchRank += 1;
 
           const t = window.setTimeout(() => {
@@ -165,8 +165,9 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                 <img
                   src={item.imageUrl}
                   alt={item.caption}
-                  loading="lazy"
-                  style={{ transitionDelay: isShown && !isExiting ? '90ms' : '0ms' }}
+                  loading="eager"
+                  decoding="async"
+                  style={{ transitionDelay: isShown && !isExiting ? '140ms' : '0ms' }}
                   className="gallery-tile-img w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-black/15 to-transparent" />
