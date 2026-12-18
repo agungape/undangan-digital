@@ -14,8 +14,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   items,
   isExiting = false,
 }) => {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const [revealed, setRevealed] = useState<boolean>(isExiting);
+  const tileRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [shownIds, setShownIds] = useState<Record<string, boolean>>({});
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
@@ -24,43 +24,61 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   const safeIdx = count > 0 ? selectedIdx % count : 0;
   const currentPhoto = count > 0 ? items[safeIdx] : null;
 
-  // Trigger sequential photo reveal when Gallery enters screen (without blinking outgoing layers)
+  // Observe every gallery card individually so scrolling reveals photos one-by-one as they enter
   useEffect(() => {
     if (isExiting) {
-      setRevealed(true);
+      const all: Record<string, boolean> = {};
+      for (const item of items) all[item.id] = true;
+      setShownIds(all);
       return;
     }
 
-    setRevealed(false);
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      const raf = window.requestAnimationFrame(() => setRevealed(true));
+    setShownIds({});
+    if (items.length === 0) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      const raf = window.requestAnimationFrame(() => {
+        const all: Record<string, boolean> = {};
+        for (const item of items) all[item.id] = true;
+        setShownIds(all);
+      });
       return () => window.cancelAnimationFrame(raf);
     }
 
-    let revealedFlag = false;
-    const triggerReveal = () => {
-      if (revealedFlag) return;
-      revealedFlag = true;
-      window.setTimeout(() => setRevealed(true), 70);
-    };
+    const timers: number[] = [];
 
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            triggerReveal();
-            observer.disconnect();
-            break;
-          }
+        const entering = entries.filter((e) => e.isIntersecting);
+        if (entering.length === 0) return;
+
+        let batchRank = 0;
+        for (const entry of entering) {
+          const target = entry.target as HTMLElement;
+          const id = target.dataset.photoId;
+          if (!id) continue;
+          const delayMs = 90 + (batchRank % 6) * 145;
+          batchRank += 1;
+
+          const t = window.setTimeout(() => {
+            setShownIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+          }, delayMs);
+          timers.push(t);
+          observer.unobserve(target);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.14 }
     );
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [count, isExiting]);
+    tileRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      observer.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [items, isExiting]);
 
   const goPrev = () => {
     if (count <= 1) return;
@@ -111,10 +129,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
           : 'grid-cols-2 md:grid-cols-3';
 
   return (
-    <section
-      ref={sectionRef}
-      className="px-5 sm:px-8 w-full max-w-4xl mx-auto flex flex-col justify-center gap-4 sm:gap-5"
-    >
+    <section className="px-5 sm:px-8 w-full max-w-4xl mx-auto flex flex-col justify-center gap-4 sm:gap-5">
       {/* Clean Editorial Header */}
       <div className="scroll-reveal text-center space-y-1">
         <p className="inline-flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.3em] font-semibold text-t-primary-dark">
@@ -126,53 +141,58 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
         </h2>
       </div>
 
-      {/* Unified All-in-One-Page Gallery Grid (Zero Sliders, Animated Staggered Entrance) */}
+      {/* Unified All-in-One-Page Gallery Grid (Zero Sliders, Individual Scroll/Stagger Transitions) */}
       <div className={`grid ${gridClass} gap-3 sm:gap-4 w-full`}>
-        {items.map((item, idx) => (
-          <button
-            key={item.id}
-            type="button"
-            data-shown={revealed ? 'true' : 'false'}
-            onClick={() => {
-              setSelectedIdx(idx);
-              setLightboxOpen(true);
-            }}
-            style={{
-              transitionDelay: revealed && !isExiting ? `${idx * 135}ms` : '0ms',
-            }}
-            aria-label={`Perbesar foto ${idx + 1}: ${item.caption}`}
-            className="gallery-tile group relative rounded-[20px] sm:rounded-[24px] overflow-hidden text-left editorial-sheet p-1.5 sm:p-2 cursor-pointer border border-t-accent/30 hover:border-t-accent/70 hover:shadow-xl"
-          >
-            <div className="relative aspect-[4/4.2] sm:aspect-[4/3.8] rounded-[15px] sm:rounded-[18px] overflow-hidden bg-t-bg-alt">
-              <img
-                src={item.imageUrl}
-                alt={item.caption}
-                loading="lazy"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-black/15 to-transparent" />
+        {items.map((item, idx) => {
+          const isShown = isExiting || Boolean(shownIds[item.id]);
+          return (
+            <button
+              key={item.id}
+              ref={(el) => {
+                tileRefs.current[idx] = el;
+              }}
+              data-photo-id={item.id}
+              type="button"
+              data-shown={isShown ? 'true' : 'false'}
+              onClick={() => {
+                setSelectedIdx(idx);
+                setLightboxOpen(true);
+              }}
+              aria-label={`Perbesar foto ${idx + 1}: ${item.caption}`}
+              className="gallery-tile group relative rounded-[20px] sm:rounded-[24px] overflow-hidden text-left editorial-sheet p-1.5 sm:p-2 cursor-pointer border border-t-accent/30 hover:border-t-accent/70 hover:shadow-xl"
+            >
+              <div className="relative aspect-[4/4.2] sm:aspect-[4/3.8] rounded-[15px] sm:rounded-[18px] overflow-hidden bg-t-bg-alt">
+                <img
+                  src={item.imageUrl}
+                  alt={item.caption}
+                  loading="lazy"
+                  style={{ transitionDelay: isShown && !isExiting ? '90ms' : '0ms' }}
+                  className="gallery-tile-img w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-black/15 to-transparent" />
 
-              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white text-[9px] sm:text-[10px] font-semibold tabular-nums">
-                {String(idx + 1).padStart(2, '0')}
-              </span>
+                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white text-[9px] sm:text-[10px] font-semibold tabular-nums">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
 
-              <span className="absolute top-2 right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
-                <ZoomIn className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              </span>
+                <span className="absolute top-2 right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
+                  <ZoomIn className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                </span>
 
-              <div className="absolute inset-x-2.5 sm:inset-x-3 bottom-2 sm:bottom-2.5 space-y-0.5 text-white">
-                {item.dateLabel && (
-                  <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] font-semibold text-[#F4DDA6] truncate">
-                    {item.dateLabel}
+                <div className="absolute inset-x-2.5 sm:inset-x-3 bottom-2 sm:bottom-2.5 space-y-0.5 text-white">
+                  {item.dateLabel && (
+                    <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] font-semibold text-[#F4DDA6] truncate">
+                      {item.dateLabel}
+                    </p>
+                  )}
+                  <p className="text-[11px] sm:text-xs font-medium leading-snug line-clamp-2">
+                    {item.caption}
                   </p>
-                )}
-                <p className="text-[11px] sm:text-xs font-medium leading-snug line-clamp-2">
-                  {item.caption}
-                </p>
+                </div>
               </div>
-            </div>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
 
       {/* Fullscreen Lightbox Portal */}

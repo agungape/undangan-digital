@@ -903,9 +903,8 @@ export const App: React.FC = () => {
     const isPeelTop = peelTopRole === role;
     const isPeelUnder = peelActive && !isPeelTop;
     const moodIdx = PAGE_MOOD_MAP[page.id] ?? 0;
-    // Once the user navigates between pages (transitionSeq > 0), keep inner elements steady
-    // both during AND after the peel completes so clearing exitingPage never replays animations!
-    const suppressInnerAnim = transitionSeq > 0 || role === 'out';
+    // Keep inner elements frozen on outgoing sheet so exit stays crisp, while allowing incoming pages' icons & cards to blossom
+    const suppressInnerAnim = role === 'out';
     const hasOwnOpaqueGround = Boolean(exitingPage);
     const classicAnim =
       !isPeel && exitingPage
@@ -923,7 +922,7 @@ export const App: React.FC = () => {
     return (
       <div
         key={role === 'in' ? `in-${page.id}-${safeActiveIndex}` : `out-${page.id}-${exitingIndex}`}
-        className={`peel-sheet-layer absolute inset-0 overflow-hidden ${
+        className={`peel-sheet-layer stage-content absolute inset-0 overflow-hidden ${
           hasOwnOpaqueGround ? 'bg-t-bg' : ''
         } ${role === 'out' ? 'pointer-events-none' : ''} ${peelTopClass} ${
           suppressInnerAnim ? 'layer-static' : ''
@@ -1107,7 +1106,7 @@ export const App: React.FC = () => {
           <div
             ref={cascadeScrollRef}
             onScroll={handleCascadeScroll}
-            className="relative z-[4] h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
+            className="stage-content relative z-[4] h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
           >
             {activePages.map((page, idx) => (
               <React.Fragment key={`cascade-${page.id}`}>
