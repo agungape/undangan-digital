@@ -9,6 +9,7 @@ import { DoaGallerySection } from './components/DoaGallerySection';
 import { EventScheduleSection } from './components/EventScheduleSection';
 import { FloatingAudioControl } from './components/FloatingNavAndAudio';
 import { GallerySection } from './components/GallerySection';
+import { GuestGeneratorPage } from './components/GuestGeneratorPage';
 import { PreviewThemeBar } from './components/PreviewThemeBar';
 import { RsvpWishesSection, WishSubmitResult } from './components/RsvpWishesSection';
 import { ThemeCatalogPage } from './components/ThemeCatalogPage';
@@ -134,6 +135,10 @@ export const App: React.FC = () => {
 
   const [isAdminPage, setIsAdminPage] = useState<boolean>(initialUrl.isAdmin);
   const [isCatalogPage, setIsCatalogPage] = useState<boolean>(initialUrl.isCatalog);
+  const [isGuestGeneratorPage, setIsGuestGeneratorPage] = useState<boolean>(
+    initialUrl.isGuestGenerator
+  );
+  const isStandalonePage = isAdminPage || isCatalogPage || isGuestGeneratorPage;
   const [previewThemeId, setPreviewThemeId] = useState<ThemeId | null>(initialUrl.previewThemeId);
   const [previewTransitionStyle, setPreviewTransitionStyle] = useState<PageTransitionStyle | null>(
     initialUrl.previewTransitionStyle
@@ -296,14 +301,16 @@ export const App: React.FC = () => {
   useLayoutEffect(() => {
     const root = document.documentElement;
     const themeId = displayData.appearance.themeId;
-    const isLightSurface = isAdminPage || isCatalogPage || themeId === 'ivory';
+    const isLightSurface = isStandalonePage || themeId === 'ivory';
     const scheme = isLightSurface ? 'only light' : 'only dark';
-    const pageKind = isAdminPage ? 'admin' : isCatalogPage ? 'catalog' : 'invitation';
-    const themeBgColor = isAdminPage
-      ? '#F8FAFC'
-      : isCatalogPage
-        ? '#FAF7F2'
-        : THEME_PRESETS[themeId]?.swatches.bg || '#1C1116';
+    const pageKind =
+      isAdminPage || isGuestGeneratorPage ? 'admin' : isCatalogPage ? 'catalog' : 'invitation';
+    const themeBgColor =
+      isAdminPage || isGuestGeneratorPage
+        ? '#F8FAFC'
+        : isCatalogPage
+          ? '#FAF7F2'
+          : THEME_PRESETS[themeId]?.swatches.bg || '#1C1116';
 
     root.setAttribute('data-theme', themeId);
     root.setAttribute('data-surface', isLightSurface ? 'light' : 'dark');
@@ -319,11 +326,11 @@ export const App: React.FC = () => {
     if (themeColorMeta) {
       themeColorMeta.setAttribute('content', themeBgColor);
     }
-  }, [displayData.appearance.themeId, isAdminPage, isCatalogPage]);
+  }, [displayData.appearance.themeId, isAdminPage, isCatalogPage, isGuestGeneratorPage, isStandalonePage]);
 
   // Preload & pre-decode portrait and gallery photos in background so entering Gallery is instant with zero lag
   useEffect(() => {
-    if (isAdminPage || isCatalogPage) return;
+    if (isStandalonePage) return;
     const urls = [
       displayData.baby.photoUrl,
       ...displayData.gallery.slice(0, 12).map((item) => item.imageUrl),
@@ -343,13 +350,14 @@ export const App: React.FC = () => {
     }, 350);
 
     return () => window.clearTimeout(timer);
-  }, [displayData.baby.photoUrl, displayData.gallery, isAdminPage, isCatalogPage]);
+  }, [displayData.baby.photoUrl, displayData.gallery, isStandalonePage]);
 
   useEffect(() => {
     const onPopState = () => {
       const next = getUrlState();
       setIsAdminPage(next.isAdmin);
       setIsCatalogPage(next.isCatalog);
+      setIsGuestGeneratorPage(next.isGuestGenerator);
       setPreviewThemeId(next.previewThemeId);
       setPreviewTransitionStyle(next.previewTransitionStyle);
       setIsPreviewMode(next.isPreviewMode);
@@ -377,17 +385,21 @@ export const App: React.FC = () => {
 
     const pageTitle = isAdminPage
       ? `Admin Undangan — ${babyFullName}`
-      : isCatalogPage
-        ? `Katalog Tema Undangan Aqiqah — ${babyNickname}`
-        : guestName
-          ? `Undangan Tasyakuran Aqiqah ${babyFullName} — Kepada Yth. ${guestName}`
-          : `Undangan Tasyakuran Aqiqah — ${babyFullName}`;
+      : isGuestGeneratorPage
+        ? `Generator Link Tamu — ${babyFullName}`
+        : isCatalogPage
+          ? `Katalog Tema Undangan Aqiqah — ${babyNickname}`
+          : guestName
+            ? `Undangan Tasyakuran Aqiqah ${babyFullName} — Kepada Yth. ${guestName}`
+            : `Undangan Tasyakuran Aqiqah — ${babyFullName}`;
 
     const pageDescription = isAdminPage
       ? `Halaman pengaturan pemilik acara undangan digital aqiqah ${babyFullName}.`
-      : isCatalogPage
-        ? `Pilihan tema undangan digital Tasyakuran Aqiqah ${babyFullName}.`
-        : `${guestName ? `Kepada Yth. ${guestName}. ` : ''}Dengan memohon rahmat & ridho Allah SWT, kami mengundang Anda pada acara ${displayData.event.title} ${babyFullName}${parentsLabel}${scheduleLabel}${venueLabel}.`;
+      : isGuestGeneratorPage
+        ? `Kelola nama tamu umum, template pesan WhatsApp, dan tautan undangan khusus tamu untuk ${babyFullName}.`
+        : isCatalogPage
+          ? `Pilihan tema undangan digital Tasyakuran Aqiqah ${babyFullName}.`
+          : `${guestName ? `Kepada Yth. ${guestName}. ` : ''}Dengan memohon rahmat & ridho Allah SWT, kami mengundang Anda pada acara ${displayData.event.title} ${babyFullName}${parentsLabel}${scheduleLabel}${venueLabel}.`;
 
     document.title = pageTitle;
 
@@ -413,6 +425,7 @@ export const App: React.FC = () => {
     guestName,
     isAdminPage,
     isCatalogPage,
+    isGuestGeneratorPage,
   ]);
 
   useEffect(() => {
@@ -424,14 +437,14 @@ export const App: React.FC = () => {
   }, [displayData.music.sourceType, displayData.music.presetId, displayData.music.customAudioUrl]);
 
   useEffect(() => {
-    if ((isAdminPage || isCatalogPage) && ambientMusic.isPlaying) {
+    if (isStandalonePage && ambientMusic.isPlaying) {
       ambientMusic.pause();
       setIsMusicPlaying(false);
     }
-  }, [isAdminPage, isCatalogPage]);
+  }, [isStandalonePage]);
 
   useEffect(() => {
-    if (isAdminPage || isCatalogPage) {
+    if (isStandalonePage) {
       document.body.style.overflow = '';
       return;
     }
@@ -439,7 +452,7 @@ export const App: React.FC = () => {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isAdminPage, isCatalogPage]);
+  }, [isStandalonePage]);
 
   const switchPage = useCallback(
     (targetIdx: number) => {
@@ -473,7 +486,7 @@ export const App: React.FC = () => {
 
   // Smart idle auto-scroll: when guest is not scrolling/interacting, gently glides through the invitation
   useEffect(() => {
-    if (!isOpened || isAdminPage || isCatalogPage) {
+    if (!isOpened || isStandalonePage) {
       return;
     }
 
@@ -634,11 +647,11 @@ export const App: React.FC = () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('focusin', onFocusIn);
     };
-  }, [isOpened, isAdminPage, isCatalogPage, isScrollCascade]);
+  }, [isOpened, isStandalonePage, isScrollCascade]);
 
   // Keyboard navigation (disabled while gallery lightbox modal is open or in continuous vertical scroll)
   useEffect(() => {
-    if (isAdminPage || isCatalogPage || !isOpened || isScrollCascade) return;
+    if (isStandalonePage || !isOpened || isScrollCascade) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (document.body.dataset.galleryLightbox === 'true') return;
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -653,7 +666,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isAdminPage, isCatalogPage, isOpened, isScrollCascade, safeActiveIndex, switchPage]);
+  }, [isStandalonePage, isOpened, isScrollCascade, safeActiveIndex, switchPage]);
 
   // Reset internal scroll on page switch (paged modes only)
   useEffect(() => {
@@ -1027,6 +1040,7 @@ export const App: React.FC = () => {
     window.history.pushState({}, '', '/admin');
     setIsAdminPage(true);
     setIsCatalogPage(false);
+    setIsGuestGeneratorPage(false);
     setIsPreviewMode(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -1035,6 +1049,7 @@ export const App: React.FC = () => {
     window.history.pushState({}, '', '/katalog');
     setIsAdminPage(false);
     setIsCatalogPage(true);
+    setIsGuestGeneratorPage(false);
     setIsPreviewMode(false);
     setIsDoorsOpening(false);
     setIsOpened(false);
@@ -1061,6 +1076,7 @@ export const App: React.FC = () => {
     }
     setIsAdminPage(false);
     setIsCatalogPage(false);
+    setIsGuestGeneratorPage(false);
     setPreviewThemeId(themeId);
     setIsPreviewMode(true);
   };
@@ -1070,12 +1086,13 @@ export const App: React.FC = () => {
     if (previewGuest) {
       url.searchParams.set('to', previewGuest);
       setGuestName(previewGuest);
-    } else if (guestName) {
-      url.searchParams.set('to', guestName);
+    } else {
+      setGuestName('');
     }
     window.history.pushState({}, '', url.pathname + url.search);
     setIsAdminPage(false);
     setIsCatalogPage(false);
+    setIsGuestGeneratorPage(false);
     setIsPreviewMode(false);
     setPreviewThemeId(null);
     setPreviewTransitionStyle(null);
@@ -1102,6 +1119,21 @@ export const App: React.FC = () => {
         onResetData={handleResetData}
         onDeleteWish={handleDeleteWish}
         onResetWishes={handleResetWishes}
+        onNavigateToInvitation={navigateToInvitation}
+      />
+    );
+  }
+
+  if (isGuestGeneratorPage) {
+    return (
+      <GuestGeneratorPage
+        data={data}
+        serverStatus={serverStatus}
+        saveSyncStatus={saveSyncStatus}
+        hasServerPin={hasServerPin}
+        onVerifyPin={handleVerifyAdminPin}
+        onSaveNow={handleSaveNow}
+        onChangeData={handleChangeData}
         onNavigateToInvitation={navigateToInvitation}
       />
     );
@@ -1235,7 +1267,7 @@ export const App: React.FC = () => {
             disableTouchScroller ? 'overflow-hidden' : 'overflow-y-auto'
           }`}
         >
-          <div className="my-auto pt-9 pb-4 sm:pt-11 sm:pb-6 w-full">
+          <div className="my-auto py-7 sm:py-9 w-full">
             {renderPageContent(page, role === 'out')}
           </div>
         </div>
@@ -1400,6 +1432,7 @@ export const App: React.FC = () => {
                 <CascadeSection
                   index={idx}
                   isFirst={idx === 0}
+                  isLast={idx === activePages.length - 1}
                   scrollRootRef={cascadeScrollRef}
                   registerSectionRef={(i, el) => {
                     cascadeSectionRefs.current[i] = el;

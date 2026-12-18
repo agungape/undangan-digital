@@ -5,6 +5,7 @@ export type CascadeFlowState = 'below' | 'peek-below' | 'center' | 'peek-above' 
 interface CascadeSectionProps {
   index: number;
   isFirst: boolean;
+  isLast?: boolean;
   scrollRootRef: React.RefObject<HTMLDivElement | null>;
   registerSectionRef: (index: number, el: HTMLDivElement | null) => void;
   children: React.ReactNode;
@@ -65,6 +66,7 @@ function computeFlowState(
 export const CascadeSection: React.FC<CascadeSectionProps> = ({
   index,
   isFirst,
+  isLast = false,
   scrollRootRef,
   registerSectionRef,
   children,
@@ -133,9 +135,11 @@ export const CascadeSection: React.FC<CascadeSectionProps> = ({
   return (
     <div
       ref={setRefs}
-      className={`w-full ${
-        isFirst ? 'pt-9 pb-12 sm:pt-10 sm:pb-14' : 'py-12 sm:py-16'
-      } min-h-[78dvh] flex flex-col justify-center`}
+      className={`w-full flex flex-col justify-center ${
+        isLast
+          ? 'min-h-full pt-2 pb-6 sm:pt-3 sm:pb-8'
+          : `${isFirst ? 'pt-9 pb-12 sm:pt-10 sm:pb-14' : 'py-12 sm:py-16'} min-h-[78dvh]`
+      }`}
     >
       {children}
     </div>

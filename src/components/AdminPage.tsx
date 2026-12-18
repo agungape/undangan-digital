@@ -37,7 +37,6 @@ import {
   Trash2,
   Unlock,
   Upload,
-  Users,
   Wand2,
 } from 'lucide-react';
 import { HeadingFontStyle, THEME_LIST, THEME_PRESETS, ThemeId } from '../data/themes';
@@ -47,11 +46,12 @@ import { clearUploadedAudioFile, saveUploadedAudioFile } from '../utils/audioSto
 import { SaveSyncStatus, ServerConnectionStatus, uploadServerMedia } from '../utils/serverSync';
 import {
   buildCatalogUrl,
-  buildGuestInvitationUrl,
+  buildGuestGeneratorUrl,
   buildThemePreviewUrl,
   getHeadingFontClass,
   normalizeInvitationData,
 } from '../utils/storage';
+import { GuestLinkGeneratorPanel } from './GuestLinkGeneratorPanel';
 
 interface AdminPageProps {
   data: InvitationData;
@@ -156,10 +156,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [isUploadingMedia, setIsUploadingMedia] = useState<boolean>(false);
   const [isManualSaving, setIsManualSaving] = useState<boolean>(false);
 
-  const [guestBulkInput, setGuestBulkInput] = useState(
-    'Bapak Ahmad Fauzi & Keluarga\nIbu Ratna Sari\nSahabat Kampus & Pasangan'
-  );
-  const [sessionInput, setSessionInput] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [isTestingAudio, setIsTestingAudio] = useState<boolean>(false);
@@ -525,24 +521,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     (data.features.showRsvp ? 1 : 0) +
     1; // Gift+Closing or Closing page
 
-  const guestList = guestBulkInput
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  const buildWaShareLink = (guestName: string, inviteUrl: string) => {
-    const filled = data.shareTemplate.whatsappMessage
-      .replace(/\[NAMA_TAMU\]/g, guestName)
-      .replace(/\[NAMA_BAYI\]/g, data.baby.fullName)
-      .replace(/\[TANGGAL_ACARA\]/g, data.event.dateDisplay)
-      .replace(/\[WAKTU_ACARA\]/g, data.event.timeDisplay)
-      .replace(/\[LOKASI_ACARA\]/g, `${data.event.venueName}, ${data.event.address}`)
-      .replace(/\[LINK_UNDANGAN\]/g, inviteUrl)
-      .replace(/\[NAMA_ORTU\]/g, `Bapak ${data.parents.fatherName} & Ibu ${data.parents.motherName}`);
-
-    return `https://wa.me/?text=${encodeURIComponent(filled)}`;
-  };
-
   const adminUrl =
     typeof window !== 'undefined' ? `${window.location.origin}/admin` : '/admin';
   const publicUrl =
@@ -682,7 +660,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         <div className="hairline-divider max-w-[160px] mx-auto" />
         <div className="py-1 space-y-0.5">
           <p className="text-[10px] uppercase tracking-widest text-t-ink-subtle">Kepada Yth.</p>
-          <p className="font-serif text-base font-semibold text-t-ink">Bapak Ahmad &amp; Keluarga</p>
+          <p className="font-serif text-base font-semibold text-t-ink">
+            {data.shareTemplate.defaultGuestName.trim() || 'Tamu Undangan Tercinta'}
+          </p>
           <p className="text-[11px] text-t-ink-muted">{data.event.dateDisplay}</p>
         </div>
         <span className="gloss-button inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-semibold">
@@ -2770,116 +2750,61 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </div>
               </section>
 
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-              <section className="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-                <h2 className="font-serif text-2xl font-semibold text-slate-900 flex items-center gap-2">
-                  <Users className="w-5 h-5 text-slate-700" />
-                  Generator Link Tamu (?to=...)
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Masukkan daftar nama tamu (1 baris per tamu) untuk membuat tautan undangan khusus
-                  beserta tombol kirim langsung via WhatsApp.
-                </p>
-
+              {/* Link Khusus Hanya Generator Tamu + Template Pesan (/tamu) */}
+              <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Daftar Nama Tamu
-                  </label>
-                  <textarea
-                    rows={6}
-                    value={guestBulkInput}
-                    onChange={(e) => setGuestBulkInput(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
-                  />
+                  <h2 className="font-serif text-xl font-semibold text-slate-900 flex items-center gap-2">
+                    <Link2 className="w-5 h-5 text-emerald-600" />
+                    Link Khusus Generator Tamu (<code>/tamu</code>)
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Berikan tautan ini jika hanya ingin menampilkan form nama tamu umum, template
+                    pesan WhatsApp, dan generator link tamu tanpa menu pengaturan admin lainnya.
+                  </p>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Label Sesi (Opsional)
-                  </label>
-                  <input
-                    type="text"
-                    value={sessionInput}
-                    onChange={(e) => setSessionInput(e.target.value)}
-                    placeholder="Kosongkan jika sama untuk semua tamu"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Template Pesan WhatsApp
-                  </label>
-                  <textarea
-                    rows={7}
-                    value={data.shareTemplate.whatsappMessage}
-                    onChange={(e) =>
-                      onChangeData({
-                        ...data,
-                        shareTemplate: { whatsappMessage: e.target.value },
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-mono leading-relaxed"
-                  />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void copyText(buildGuestGeneratorUrl(), 'guest-gen-link')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 cursor-pointer"
+                  >
+                    {copiedId === 'guest-gen-link' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" /> Tersalin
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> Salin Link (/tamu)
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href="/tamu"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" /> Buka /tamu
+                  </a>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `Silakan gunakan halaman khusus berikut untuk mengatur nama tamu & mengirim link undangan Aqiqah:\n${buildGuestGeneratorUrl()}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                  >
+                    <Send className="w-3.5 h-3.5" /> Kirim via WA
+                  </a>
                 </div>
               </section>
 
-              <section className="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
-                <h2 className="font-serif text-xl font-semibold text-slate-900">
-                  Tautan Siap Sebar ({guestList.length} Tamu)
-                </h2>
-                <div className="space-y-3 max-h-[560px] overflow-y-auto pr-1">
-                  {guestList.map((guest, idx) => {
-                    const url = buildGuestInvitationUrl(guest, sessionInput);
-                    const waUrl = buildWaShareLink(guest, url);
-                    const copyKey = `guest-${idx}`;
-                    return (
-                      <div
-                        key={`${guest}-${idx}`}
-                        className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <p className="font-semibold text-sm text-slate-900 truncate">{guest}</p>
-                          <p className="text-xs text-slate-500 truncate font-mono mt-0.5">{url}</p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => copyText(url, copyKey)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium hover:bg-slate-100 cursor-pointer"
-                          >
-                            {copiedId === copyKey ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-600" /> Tersalin
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" /> Salin Link
-                              </>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onNavigateToInvitation(guest)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-300 cursor-pointer"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" /> Uji Tamu
-                          </button>
-                          <a
-                            href={waUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
-                          >
-                            <Send className="w-3.5 h-3.5" /> WhatsApp
-                          </a>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-              </div>
+              <GuestLinkGeneratorPanel
+                data={data}
+                onChangeData={onChangeData}
+                onNavigateToInvitation={onNavigateToInvitation}
+              />
             </div>
           )}
 

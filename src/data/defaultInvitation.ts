@@ -150,6 +150,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
     uploadedFileName: '',
   },
   shareTemplate: {
+    defaultGuestName: 'Tamu Undangan Tercinta',
     whatsappMessage: `Assalamu'alaikum Warahmatullahi Wabarakatuh.
 
 Yth. *[NAMA_TAMU]*

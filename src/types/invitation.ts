@@ -117,6 +117,7 @@ export interface InvitationData {
     uploadedFileName?: string;
   };
   shareTemplate: {
+    defaultGuestName: string;
     whatsappMessage: string;
   };
 }

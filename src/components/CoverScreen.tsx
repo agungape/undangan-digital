@@ -154,7 +154,7 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
               Kepada Yth. Bapak/Ibu/Saudara/i
             </p>
             <p className="font-serif text-xl sm:text-2xl font-semibold text-t-ink break-words leading-snug">
-              {guestName || 'Tamu Undangan Tercinta'}
+              {guestName || data.shareTemplate.defaultGuestName.trim() || 'Tamu Undangan Tercinta'}
             </p>
             {sessionLabel && (
               <p className="text-xs font-semibold text-t-primary-dark">{sessionLabel}</p>

@@ -66,6 +66,7 @@ export function normalizeInvitationData(
   const rawBaby = parsed.baby ?? ({} as Partial<InvitationData['baby']>);
   const rawParents = parsed.parents ?? ({} as Partial<InvitationData['parents']>);
   const rawMusic = parsed.music ?? ({} as Partial<InvitationData['music']>);
+  const rawShare = parsed.shareTemplate ?? ({} as Partial<InvitationData['shareTemplate']>);
 
   return {
     appearance,
@@ -96,8 +97,10 @@ export function normalizeInvitationData(
       uploadedFileName: rawMusic.uploadedFileName ?? DEFAULT_INVITATION_DATA.music.uploadedFileName,
     },
     shareTemplate: {
-      ...DEFAULT_INVITATION_DATA.shareTemplate,
-      ...(parsed.shareTemplate ?? {}),
+      defaultGuestName:
+        rawShare.defaultGuestName ?? DEFAULT_INVITATION_DATA.shareTemplate.defaultGuestName,
+      whatsappMessage:
+        rawShare.whatsappMessage ?? DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage,
     },
   };
 }
@@ -182,6 +185,7 @@ export interface UrlState {
   guestName: string;
   isAdmin: boolean;
   isCatalog: boolean;
+  isGuestGenerator: boolean;
   previewThemeId: ThemeId | null;
   previewTransitionStyle: PageTransitionStyle | null;
   isPreviewMode: boolean;
@@ -215,6 +219,7 @@ export function getUrlState(): UrlState {
       guestName: '',
       isAdmin: false,
       isCatalog: false,
+      isGuestGenerator: false,
       previewThemeId: null,
       previewTransitionStyle: null,
       isPreviewMode: false,
@@ -222,7 +227,13 @@ export function getUrlState(): UrlState {
     };
   }
   const params = new URLSearchParams(window.location.search);
-  const to = (params.get('to') || params.get('kepada') || '').trim();
+  const to = (
+    params.get('to') ||
+    params.get('kepada') ||
+    params.get('untuk') ||
+    params.get('tamu') ||
+    ''
+  ).trim();
   const mode = (params.get('mode') || '').toLowerCase();
   const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   const hash = window.location.hash.toLowerCase();
@@ -251,6 +262,22 @@ export function getUrlState(): UrlState {
       hash === '#katalog' ||
       hash === '#/katalog');
 
+  const isGuestGenerator =
+    !isAdmin &&
+    !isCatalog &&
+    (pathname === '/tamu' ||
+      pathname.endsWith('/tamu') ||
+      pathname === '/kirim' ||
+      pathname.endsWith('/kirim') ||
+      pathname === '/generator-tamu' ||
+      pathname.endsWith('/generator-tamu') ||
+      mode === 'tamu' ||
+      mode === 'kirim' ||
+      mode === 'generator' ||
+      hash === '#tamu' ||
+      hash === '#/tamu' ||
+      hash === '#kirim');
+
   const previewThemeId = parseThemeParam(params.get('tema') || params.get('theme'));
   const previewTransitionStyle = parseTransitionParam(
     params.get('transisi') || params.get('transition')
@@ -259,12 +286,14 @@ export function getUrlState(): UrlState {
   const isPreviewMode =
     !isAdmin &&
     !isCatalog &&
+    !isGuestGenerator &&
     (Boolean(previewThemeId) || previewFlag === '1' || previewFlag === 'true');
 
   return {
     guestName: to,
     isAdmin,
     isCatalog,
+    isGuestGenerator,
     previewThemeId,
     previewTransitionStyle,
     isPreviewMode,
@@ -274,6 +303,10 @@ export function getUrlState(): UrlState {
 
 export function buildCatalogUrl(): string {
   return `${window.location.origin}/katalog`;
+}
+
+export function buildGuestGeneratorUrl(): string {
+  return `${window.location.origin}/tamu`;
 }
 
 export function buildThemePreviewUrl(themeId: ThemeId): string {

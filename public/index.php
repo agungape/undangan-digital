@@ -158,11 +158,13 @@ if (in_array($queryTheme, ['ivory', 'rose', 'blue', 'sage', 'terracotta'], true)
     $themeId = $queryTheme;
 }
 
-$guestName = cleanSingleLine((string) ($_GET['untuk'] ?? $_GET['to'] ?? $_GET['tamu'] ?? ''), 100);
+$guestName = cleanSingleLine((string) ($_GET['to'] ?? $_GET['kepada'] ?? $_GET['untuk'] ?? $_GET['tamu'] ?? ''), 100);
 $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
 $requestPath = strtolower(rtrim((string) parse_url($requestUri, PHP_URL_PATH), '/'));
-$isAdminPath = ($requestPath === '/admin' || isset($_GET['admin']));
-$isCatalogPath = ($requestPath === '/katalog' || isset($_GET['katalog']) || isset($_GET['catalog']));
+$queryMode = strtolower(trim((string) ($_GET['mode'] ?? '')));
+$isAdminPath = ($requestPath === '/admin' || $queryMode === 'admin' || isset($_GET['admin']));
+$isCatalogPath = ($requestPath === '/katalog' || $requestPath === '/tema' || $queryMode === 'katalog' || isset($_GET['katalog']) || isset($_GET['catalog']));
+$isGuestGeneratorPath = ($requestPath === '/tamu' || $requestPath === '/kirim' || $requestPath === '/generator-tamu' || in_array($queryMode, ['tamu', 'kirim', 'generator'], true));
 
 $scheme = 'http';
 if (
@@ -184,9 +186,11 @@ $themeBgMap = [
     'terracotta' => '#1D120C',
 ];
 
-$isLightSurface = $isAdminPath || $isCatalogPath || $themeId === 'ivory';
+$isLightSurface = $isAdminPath || $isCatalogPath || $isGuestGeneratorPath || $themeId === 'ivory';
 $colorScheme = $isLightSurface ? 'only light' : 'only dark';
-$themeColor = $isAdminPath ? '#F8FAFC' : ($isCatalogPath ? '#FAF7F2' : ($themeBgMap[$themeId] ?? '#1E0B12'));
+$themeColor = ($isAdminPath || $isGuestGeneratorPath)
+    ? '#F8FAFC'
+    : ($isCatalogPath ? '#FAF7F2' : ($themeBgMap[$themeId] ?? '#1E0B12'));
 
 $childLabel = preg_match('/\bputra\b/i', $childOrder)
     ? 'Putra'
@@ -203,6 +207,13 @@ if ($isAdminPath) {
     $pageDescription = $fullName !== ''
         ? "Halaman pengaturan pemilik acara undangan digital aqiqah {$fullName}."
         : 'Halaman pengaturan pemilik acara undangan digital aqiqah.';
+} elseif ($isGuestGeneratorPath) {
+    $pageTitle = $fullName !== ''
+        ? "Generator Link Tamu — {$fullName}"
+        : 'Generator Link Tamu & Template Pesan';
+    $pageDescription = $fullName !== ''
+        ? "Atur nama tamu umum, template pesan WhatsApp, dan tautan khusus tamu untuk undangan Aqiqah {$fullName}."
+        : 'Atur nama tamu umum, template pesan WhatsApp, dan buat link khusus tamu undangan.';
 } elseif ($isCatalogPath) {
     $shortName = $nickname !== '' ? $nickname : $fullName;
     $pageTitle = $shortName !== ''
