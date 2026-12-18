@@ -123,7 +123,12 @@ export const GuestLinkGeneratorPanel: React.FC<GuestLinkGeneratorPanelProps> = (
   const insertPlaceholder = (token: string) => {
     const el = templateTextareaRef.current;
     const current = data.shareTemplate.whatsappMessage;
-    if (!el || typeof el.selectionStart !== 'number') {
+    const hasCursorPosition =
+      el &&
+      typeof el.selectionStart === 'number' &&
+      (document.activeElement === el || el.selectionStart > 0 || el.selectionEnd > 0);
+
+    if (!el || !hasCursorPosition) {
       updateWhatsappMessage(`${current}${current.endsWith(' ') || !current ? '' : ' '}${token}`);
       return;
     }

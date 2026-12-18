@@ -108,8 +108,10 @@ export function normalizeInvitationData(
           ? rawShare.sessionLabel
           : DEFAULT_INVITATION_DATA.shareTemplate.sessionLabel,
       whatsappMessage: (() => {
-        const msg = rawShare.whatsappMessage;
-        if (!msg) return DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage;
+        const rawMsg = rawShare.whatsappMessage;
+        if (!rawMsg) return DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage;
+        // Bersihkan salah ketik tak sengaja tepat di awal kata salam (mis. "nama_Assalamu...")
+        const msg = rawMsg.replace(/^nama(?=_?Assalamu)/i, '');
         const legacyPlainBlock =
           'Hari/Tgl : [TANGGAL_ACARA]\nPukul    : [WAKTU_ACARA]\nTempat   : [LOKASI_ACARA]';
         const legacyMonoBlock = `\`\`\`\n${legacyPlainBlock}\n\`\`\``;
