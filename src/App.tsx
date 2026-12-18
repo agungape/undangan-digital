@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import confetti from 'canvas-confetti';
 import { AdminPage } from './components/AdminPage';
 import { BabyProfileSection } from './components/BabyProfileSection';
+import { CascadeSection } from './components/CascadeSection';
 import { CoverScreen } from './components/CoverScreen';
 import { DigitalGiftSection } from './components/DigitalGiftSection';
 import { DoaGallerySection } from './components/DoaGallerySection';
@@ -133,6 +134,9 @@ export const App: React.FC = () => {
   const [isAdminPage, setIsAdminPage] = useState<boolean>(initialUrl.isAdmin);
   const [isCatalogPage, setIsCatalogPage] = useState<boolean>(initialUrl.isCatalog);
   const [previewThemeId, setPreviewThemeId] = useState<ThemeId | null>(initialUrl.previewThemeId);
+  const [previewTransitionStyle, setPreviewTransitionStyle] = useState<PageTransitionStyle | null>(
+    initialUrl.previewTransitionStyle
+  );
   const [isPreviewMode, setIsPreviewMode] = useState<boolean>(initialUrl.isPreviewMode);
   const [guestName, setGuestName] = useState<string>(initialUrl.guestName);
   const [sessionLabel, setSessionLabel] = useState<string>(initialUrl.sessionLabel);
@@ -151,6 +155,8 @@ export const App: React.FC = () => {
   const isTransitioningRef = useRef<boolean>(false);
   const transitionTimerRef = useRef<number | null>(null);
   const activeLayerRef = useRef<HTMLDivElement | null>(null);
+  const cascadeScrollRef = useRef<HTMLDivElement | null>(null);
+  const cascadeSectionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const wheelAccumRef = useRef<number>(0);
   const wheelResetTimerRef = useRef<number | null>(null);
   const touchStartRef = useRef<{
@@ -166,7 +172,18 @@ export const App: React.FC = () => {
   );
 
   const displayData = useMemo<InvitationData>(() => {
-    if (!isPreviewMode) return data;
+    const effectiveTransition = previewTransitionStyle ?? data.appearance.transitionStyle;
+    if (!isPreviewMode) {
+      return effectiveTransition === data.appearance.transitionStyle
+        ? data
+        : {
+            ...data,
+            appearance: {
+              ...data.appearance,
+              transitionStyle: effectiveTransition,
+            },
+          };
+    }
     const targetThemeId = previewThemeId ?? data.appearance.themeId;
     const targetTheme = THEME_PRESETS[targetThemeId] ?? THEME_PRESETS.ivory;
     const isBuiltInIllustration =
@@ -178,6 +195,7 @@ export const App: React.FC = () => {
       appearance: {
         ...data.appearance,
         themeId: targetThemeId,
+        transitionStyle: effectiveTransition,
         showFooterAdminLink: false,
       },
       baby: {
@@ -185,9 +203,10 @@ export const App: React.FC = () => {
         photoUrl: isBuiltInIllustration ? targetTheme.defaultIllustration : data.baby.photoUrl,
       },
     };
-  }, [data, defaultIllustrationUrls, isPreviewMode, previewThemeId]);
+  }, [data, defaultIllustrationUrls, isPreviewMode, previewThemeId, previewTransitionStyle]);
 
   const activeTheme = THEME_PRESETS[displayData.appearance.themeId] ?? THEME_PRESETS.ivory;
+  const isScrollCascade = displayData.appearance.transitionStyle === 'scroll-cascade';
   const isPeel = displayData.appearance.transitionStyle === 'book-turn';
 
   const activePages = useMemo<PageDef[]>(() => {
@@ -275,6 +294,7 @@ export const App: React.FC = () => {
       setIsAdminPage(next.isAdmin);
       setIsCatalogPage(next.isCatalog);
       setPreviewThemeId(next.previewThemeId);
+      setPreviewTransitionStyle(next.previewTransitionStyle);
       setIsPreviewMode(next.isPreviewMode);
       setGuestName(next.guestName);
       setSessionLabel(next.sessionLabel);
@@ -346,9 +366,9 @@ export const App: React.FC = () => {
     [activePages.length, isPeel, safeActiveIndex]
   );
 
-  // Keyboard navigation (disabled while gallery lightbox modal is open)
+  // Keyboard navigation (disabled while gallery lightbox modal is open or in continuous vertical scroll)
   useEffect(() => {
-    if (isAdminPage || !isOpened) return;
+    if (isAdminPage || isCatalogPage || !isOpened || isScrollCascade) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (document.body.dataset.galleryLightbox === 'true') return;
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -363,15 +383,42 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isAdminPage, isOpened, safeActiveIndex, switchPage]);
+  }, [isAdminPage, isCatalogPage, isOpened, isScrollCascade, safeActiveIndex, switchPage]);
 
-  // Reset internal scroll on page switch
+  // Reset internal scroll on page switch (paged modes only)
   useEffect(() => {
+    if (isScrollCascade) return;
     const container = getCurrentScrollContainer();
     if (container) {
       container.scrollTop = 0;
     }
-  }, [getCurrentScrollContainer, safeActiveIndex]);
+  }, [getCurrentScrollContainer, isScrollCascade, safeActiveIndex]);
+
+  const handleCascadeScroll = useCallback(() => {
+    const scroller = cascadeScrollRef.current;
+    if (!scroller) return;
+    const focalY = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.42;
+    let bestIdx = 0;
+    let bestDist = Number.POSITIVE_INFINITY;
+
+    for (let i = 0; i < activePages.length; i += 1) {
+      const el = cascadeSectionRefs.current[i];
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= focalY && rect.bottom >= focalY) {
+        bestIdx = i;
+        break;
+      }
+      const center = (rect.top + rect.bottom) / 2;
+      const dist = Math.abs(center - focalY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+
+    setActiveIndex((prev) => (prev === bestIdx ? prev : bestIdx));
+  }, [activePages.length]);
 
   // Smooth mouse/trackpad wheel switching
   const handleWheel = (e: React.WheelEvent<HTMLElement>) => {
@@ -469,7 +516,7 @@ export const App: React.FC = () => {
 
   const handleStartUnlock = async () => {
     setIsDoorsOpening(true);
-    if (data.music.enabled) {
+    if (displayData.music.enabled) {
       const started = await ambientMusic.play();
       setIsMusicPlaying(started);
     }
@@ -482,6 +529,9 @@ export const App: React.FC = () => {
     setTransitionDir('next');
     setIsDoorsOpening(false);
     setIsOpened(true);
+    if (cascadeScrollRef.current) {
+      cascadeScrollRef.current.scrollTop = 0;
+    }
 
     try {
       confetti({
@@ -718,6 +768,7 @@ export const App: React.FC = () => {
     const url = new URL(window.location.origin + '/');
     if (guestName) url.searchParams.set('to', guestName);
     url.searchParams.set('tema', themeId);
+    if (previewTransitionStyle) url.searchParams.set('transisi', previewTransitionStyle);
     url.searchParams.set('preview', '1');
     if (resetCover) {
       window.history.pushState({}, '', url.pathname + url.search);
@@ -748,6 +799,7 @@ export const App: React.FC = () => {
     setIsCatalogPage(false);
     setIsPreviewMode(false);
     setPreviewThemeId(null);
+    setPreviewTransitionStyle(null);
     setIsDoorsOpening(false);
     setIsOpened(false);
     setExitingIndex(null);
@@ -786,7 +838,7 @@ export const App: React.FC = () => {
     );
   }
 
-  const renderPageContent = (page: PageDef) => {
+  const renderPageContent = (page: PageDef, isExitingLayer = false) => {
     switch (page.id) {
       case 'profil':
         return <BabyProfileSection data={displayData} guestName={guestName} />;
@@ -801,7 +853,13 @@ export const App: React.FC = () => {
           />
         );
       case 'galeri':
-        return <GallerySection babyNickname={displayData.baby.nickname} items={displayData.gallery} />;
+        return (
+          <GallerySection
+            babyNickname={displayData.baby.nickname}
+            items={displayData.gallery}
+            isExiting={isExitingLayer}
+          />
+        );
       case 'rsvp':
         return (
           <RsvpWishesSection
@@ -898,7 +956,9 @@ export const App: React.FC = () => {
             disableTouchScroller ? 'overflow-hidden' : 'overflow-y-auto'
           }`}
         >
-          <div className="my-auto pt-13 pb-4 sm:pt-15 sm:pb-7 w-full">{renderPageContent(page)}</div>
+          <div className="my-auto pt-13 pb-4 sm:pt-15 sm:pb-7 w-full">
+            {renderPageContent(page, role === 'out')}
+          </div>
         </div>
 
         {/* Pure GPU Opacity Shade on Under-Sheet (replaces filter:brightness so mobile never breaks stacking) */}
@@ -1028,8 +1088,54 @@ export const App: React.FC = () => {
         />
       )}
 
+      {/* Mode Continuous Top-to-Bottom Scroll Cascade Reveal */}
+      {showStage && isScrollCascade && (
+        <main
+          className={`relative z-10 h-[100dvh] w-full overflow-hidden ${
+            isDoorsOpening && !isOpened ? 'stage-cover-bloom pointer-events-none' : ''
+          }`}
+        >
+          {displayData.features.enableOrnaments && (
+            <>
+              <span className="page-frame-outer" aria-hidden="true" />
+              <span className="page-frame-inner" aria-hidden="true" />
+              <span className="page-diamond page-diamond-top" aria-hidden="true" />
+              <span className="page-diamond page-diamond-bottom" aria-hidden="true" />
+            </>
+          )}
+
+          <div
+            ref={cascadeScrollRef}
+            onScroll={handleCascadeScroll}
+            className="relative z-[4] h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
+          >
+            {activePages.map((page, idx) => (
+              <React.Fragment key={`cascade-${page.id}`}>
+                {idx > 0 && (
+                  <div className="px-8 flex items-center justify-center gap-3 opacity-75">
+                    <span className="hairline-divider w-20 sm:w-32" />
+                    <span className="w-2 h-2 rotate-45 bg-t-accent/75 shrink-0" />
+                    <span className="hairline-divider w-20 sm:w-32" />
+                  </div>
+                )}
+                <CascadeSection
+                  index={idx}
+                  isFirst={idx === 0}
+                  scrollRootRef={cascadeScrollRef}
+                  registerSectionRef={(i, el) => {
+                    cascadeSectionRefs.current[i] = el;
+                  }}
+                >
+                  {renderPageContent(page, false)}
+                </CascadeSection>
+              </React.Fragment>
+            ))}
+          </div>
+        </main>
+      )}
+
       {/* Stage: Smooth 60fps 2D-Isolated GPU Page Peel (default) OR other selectable transitions */}
-      {showStage && (
+      {showStage && !isScrollCascade && (
         <main
           className={`relative z-10 h-[100dvh] w-full overflow-hidden overscroll-none ${
             !isPeel ? 'stage-perspective' : ''

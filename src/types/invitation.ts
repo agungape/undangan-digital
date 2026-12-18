@@ -3,6 +3,7 @@ import { MusicPresetId, MusicSourceType } from '../utils/audioPlayer';
 
 export type PageTransitionStyle =
   | 'book-turn'
+  | 'scroll-cascade'
   | 'depth-blur'
   | 'editorial-slide'
   | 'luxury-fade'

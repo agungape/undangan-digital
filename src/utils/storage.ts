@@ -1,6 +1,6 @@
 import { DEFAULT_INVITATION_DATA, DEFAULT_WISHES } from '../data/defaultInvitation';
 import { HeadingFontStyle, THEME_PRESETS, ThemeId } from '../data/themes';
-import { InvitationData, RsvpWish } from '../types/invitation';
+import { InvitationData, PageTransitionStyle, RsvpWish } from '../types/invitation';
 
 export const DEFAULT_AAMIIN_COUNT = 48;
 export { DEFAULT_WISHES };
@@ -183,14 +183,30 @@ export interface UrlState {
   isAdmin: boolean;
   isCatalog: boolean;
   previewThemeId: ThemeId | null;
+  previewTransitionStyle: PageTransitionStyle | null;
   isPreviewMode: boolean;
   sessionLabel: string;
 }
+
+const VALID_TRANSITIONS: PageTransitionStyle[] = [
+  'book-turn',
+  'scroll-cascade',
+  'depth-blur',
+  'editorial-slide',
+  'luxury-fade',
+  'vertical-curtain',
+];
 
 function parseThemeParam(raw: string | null): ThemeId | null {
   if (!raw) return null;
   const candidate = raw.trim().toLowerCase() as ThemeId;
   return candidate in THEME_PRESETS ? candidate : null;
+}
+
+function parseTransitionParam(raw: string | null): PageTransitionStyle | null {
+  if (!raw) return null;
+  const candidate = raw.trim().toLowerCase() as PageTransitionStyle;
+  return VALID_TRANSITIONS.includes(candidate) ? candidate : null;
 }
 
 export function getUrlState(): UrlState {
@@ -200,6 +216,7 @@ export function getUrlState(): UrlState {
       isAdmin: false,
       isCatalog: false,
       previewThemeId: null,
+      previewTransitionStyle: null,
       isPreviewMode: false,
       sessionLabel: '',
     };
@@ -235,6 +252,9 @@ export function getUrlState(): UrlState {
       hash === '#/katalog');
 
   const previewThemeId = parseThemeParam(params.get('tema') || params.get('theme'));
+  const previewTransitionStyle = parseTransitionParam(
+    params.get('transisi') || params.get('transition')
+  );
   const previewFlag = (params.get('preview') || '').toLowerCase();
   const isPreviewMode =
     !isAdmin &&
@@ -246,6 +266,7 @@ export function getUrlState(): UrlState {
     isAdmin,
     isCatalog,
     previewThemeId,
+    previewTransitionStyle,
     isPreviewMode,
     sessionLabel,
   };

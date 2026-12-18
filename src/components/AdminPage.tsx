@@ -1426,6 +1426,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           desc: 'Lembaran halaman lama tidak hilang lebih dulu melainkan tergulung miring 3D dari kanan ke kiri, memperlihatkan halaman berikutnya secara perlahan.',
                         },
                         {
+                          id: 'scroll-cascade',
+                          name: 'Scroll Cascade • Atas ke Bawah (Baru)',
+                          desc: 'Menggulir mulus dari atas ke bawah; setiap halaman berikutnya muncul sedikit demi sedikit mengikuti scroll dengan efek transisi halus.',
+                        },
+                        {
                           id: 'depth-blur',
                           name: 'Luxury Depth Blur',
                           desc: 'Halaman lama memudar menjauh, halaman baru muncul tajam dari blur.',

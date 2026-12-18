@@ -1081,6 +1081,71 @@
 .stage-curtain-in-prev { animation: stageCurtainInPrev 0.84s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .stage-curtain-out-prev { animation: stageCurtainOutPrev 0.74s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+/* =====================================================
+   6. CONTINUOUS TOP-TO-BOTTOM SCROLL CASCADE REVEAL
+   ===================================================== */
+.cascade-section {
+  transition:
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+.cascade-section[data-stage='0'] {
+  opacity: 0;
+  transform: translate3d(0, 56px, 0) scale(0.96);
+  filter: blur(7px);
+}
+
+.cascade-section[data-stage='0'] .scroll-reveal,
+.cascade-section[data-stage='0'] .scroll-stagger,
+.cascade-section[data-stage='0'] .scroll-stagger-right,
+.cascade-section[data-stage='0'] .ink-seq-1,
+.cascade-section[data-stage='0'] .ink-seq-2,
+.cascade-section[data-stage='0'] .ink-seq-3,
+.cascade-section[data-stage='0'] .ink-seq-4 {
+  animation: none !important;
+  opacity: 0;
+}
+
+.cascade-section[data-stage='1'] {
+  opacity: 0.52;
+  transform: translate3d(0, 24px, 0) scale(0.985);
+  filter: blur(2.5px);
+}
+
+.cascade-section[data-stage='2'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0px);
+}
+
+/* =====================================================
+   7. GALLERY ALL-IN-ONE-PAGE STAGGERED TRANSITION
+   ===================================================== */
+.gallery-tile {
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+  will-change: opacity, transform, filter;
+}
+
+.gallery-tile[data-shown='false'] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.93);
+  filter: blur(6px);
+}
+
+.gallery-tile[data-shown='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0px);
+}
+
 /* Unified Editorial Entrance (used cleanly on initial Cover opening, pure GPU) */
 @keyframes inkEmerge {
   0% {
@@ -1152,6 +1217,13 @@
   .animate-orb-a,
   .animate-orb-b {
     animation: none !important;
+  }
+  .cascade-section,
+  .gallery-tile {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
   }
 }
 
