@@ -302,8 +302,8 @@ export function getHeadingFontClass(style: HeadingFontStyle, size: 'cover' | 'he
   }
   if (style === 'modern') {
     return size === 'hero'
-      ? 'font-sans font-bold tracking-tight text-3xl sm:text-5xl md:text-6xl'
-      : 'font-sans font-bold tracking-tight text-3xl sm:text-4xl';
+      ? 'font-sans font-semibold tracking-wide text-3xl sm:text-5xl md:text-6xl'
+      : 'font-sans font-semibold tracking-wide text-3xl sm:text-4xl';
   }
   return size === 'hero'
     ? 'font-script text-5xl sm:text-6xl md:text-7xl'

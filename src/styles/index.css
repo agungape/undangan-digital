@@ -228,9 +228,9 @@
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-script: "Great Vibes", cursive;
+  --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-script: "Alex Brush", cursive;
   --font-arabic: "Amiri", "Traditional Arabic", serif;
 
   --color-t-bg: var(--t-bg);
@@ -254,6 +254,8 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     background-color: var(--t-bg);
     color: var(--t-ink);
   }

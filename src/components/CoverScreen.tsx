@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
 import { InvitationData } from '../types/invitation';
 import { getHeadingFontClass } from '../utils/storage';
-import {
-  EnvelopeCornerFiligree,
-  EnvelopeCrownDivider,
-  WaxSealRoseSvg,
-} from './OrnamentSvg';
+import { EnvelopeCornerFiligree, WaxSealRoseSvg } from './OrnamentSvg';
 
 interface CoverScreenProps {
   data: InvitationData;
@@ -86,24 +82,23 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
 
       {/* CENTER EDITORIAL LETTERPRESS OVERLAY & 3D WAX SEAL */}
       <div
-        className={`relative z-10 h-full w-full flex flex-col items-center justify-center px-8 sm:px-12 text-center transition-all duration-700 ease-out ${
+        className={`relative z-10 h-full w-full flex flex-col items-center justify-center px-8 sm:px-12 py-10 sm:py-14 text-center transition-all duration-700 ease-out ${
           doorsParted ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
         }`}
       >
-        <div className="max-w-md w-full flex flex-col items-center gap-4 sm:gap-5">
+        <div className="max-w-md w-full flex flex-col items-center justify-center gap-6 sm:gap-7">
           {/* Open Embossed Title Typography */}
-          <div className="space-y-2">
+          <div className="space-y-2.5 sm:space-y-3">
             <p className="font-arabic text-xl sm:text-2xl font-bold text-t-accent-dark" dir="rtl">
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
             </p>
-            <EnvelopeCrownDivider className="w-36 h-4 mx-auto text-t-accent" />
-            <div className="pt-0.5">
-              <span className="inline-block px-4 py-1 rounded-full bg-t-blush border border-t-accent/55 text-[10px] sm:text-xs uppercase tracking-[0.24em] font-bold text-t-primary-dark shadow-2xs">
+            <div>
+              <span className="inline-block px-4 py-1 rounded-full bg-t-blush border border-t-accent/50 text-[10px] sm:text-xs uppercase tracking-[0.22em] font-semibold text-t-primary-dark shadow-2xs">
                 {eventHeadline}
               </span>
             </div>
             {data.event.subtitle && (
-              <p className="text-[11px] sm:text-xs font-medium text-t-ink-muted tracking-wider">
+              <p className="text-[11px] sm:text-xs font-medium text-t-ink-muted tracking-wide">
                 {data.event.subtitle}
               </p>
             )}
@@ -115,17 +110,15 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
             >
               {data.baby.nickname}
             </h1>
-            <p className="font-serif text-lg sm:text-xl font-bold text-t-ink tracking-wide">
-              <span className="text-t-accent/70 font-normal mr-2">—</span>
+            <p className="font-serif text-lg sm:text-xl font-semibold text-t-ink tracking-wide">
               {data.baby.fullName}
-              <span className="text-t-accent/70 font-normal ml-2">—</span>
             </p>
           </div>
 
-          {/* 3D INTERACTIVE WAX SEAL WITH PERFECTLY ALIGNED RIBBON ACCENTS */}
-          <div className="w-full pt-1 flex flex-col items-center justify-center gap-3">
-            <div className="w-full max-w-xs flex items-center justify-center gap-4">
-              <span className="envelope-satin-ribbon flex-1" aria-hidden="true" />
+          {/* 3D INTERACTIVE WAX SEAL */}
+          <div className="w-full flex flex-col items-center justify-center gap-3.5">
+            <div className="w-full max-w-[260px] sm:max-w-[300px] flex items-center justify-center gap-4">
+              <span className="envelope-satin-ribbon flex-1 opacity-40" aria-hidden="true" />
               <div className="relative flex items-center justify-center shrink-0">
                 <span
                   className="wax-ambient-glow absolute -inset-6 rounded-full pointer-events-none"
@@ -138,35 +131,33 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
                   type="button"
                   onClick={handleTapSeal}
                   aria-label="Ketuk Segel Lilin untuk Membuka Undangan"
-                  className="group relative w-22 h-22 sm:w-28 sm:h-28 rounded-full wax-seal-3d flex items-center justify-center hover:scale-[1.05] active:scale-95 transition-transform duration-300 cursor-pointer"
+                  className="group relative w-24 h-24 sm:w-28 sm:h-28 rounded-full wax-seal-3d flex items-center justify-center hover:scale-[1.05] active:scale-95 transition-transform duration-300 cursor-pointer"
                 >
-                  <WaxSealRoseSvg className="w-17 h-17 sm:w-22 sm:h-22 transition-transform duration-500 group-hover:rotate-6" />
+                  <WaxSealRoseSvg className="w-18 h-18 sm:w-22 sm:h-22 transition-transform duration-500 group-hover:rotate-6" />
                 </button>
               </div>
-              <span className="envelope-satin-ribbon flex-1" aria-hidden="true" />
+              <span className="envelope-satin-ribbon flex-1 opacity-40" aria-hidden="true" />
             </div>
 
             <button
               type="button"
               onClick={handleTapSeal}
-              className="group inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-t-primary-dark hover:text-t-accent-dark transition cursor-pointer"
+              className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.26em] text-t-primary-dark hover:text-t-accent-dark transition cursor-pointer pt-0.5"
             >
-              <span className="w-3 h-px bg-t-accent/65 transition-all group-hover:w-5" />
-              <span>Ketuk Segel Untuk Membuka</span>
-              <span className="w-3 h-px bg-t-accent/65 transition-all group-hover:w-5" />
+              Ketuk Segel Untuk Membuka
             </button>
           </div>
 
-          {/* Royal Gold-Framed Guest Nameplate Plaque (Positioned comfortably lower) */}
-          <div className="mt-4 sm:mt-6 w-full max-w-xs sm:max-w-sm rounded-2xl border border-t-accent/38 bg-t-bg/85 px-6 py-4 shadow-[0_14px_34px_-18px_var(--t-shadow)] space-y-1.5">
-            <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.26em] text-t-ink-subtle font-semibold">
+          {/* Royal Gold-Framed Guest Nameplate Card */}
+          <div className="mt-1 sm:mt-2 w-full max-w-[300px] sm:max-w-[350px] rounded-2xl border border-t-accent/38 bg-t-bg/85 px-6 py-4.5 sm:px-7 sm:py-5 shadow-[0_14px_34px_-18px_var(--t-shadow)] space-y-2">
+            <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.24em] text-t-ink-subtle font-semibold">
               Kepada Yth. Bapak/Ibu/Saudara/i
             </p>
-            <p className="font-serif text-xl sm:text-2xl font-bold text-t-ink break-words leading-snug">
+            <p className="font-serif text-xl sm:text-2xl font-semibold text-t-ink break-words leading-snug">
               {guestName || 'Tamu Undangan Tercinta'}
             </p>
             {sessionLabel && (
-              <p className="text-xs font-semibold text-t-primary-dark pt-0.5">{sessionLabel}</p>
+              <p className="text-xs font-semibold text-t-primary-dark">{sessionLabel}</p>
             )}
             <div className="hairline-divider max-w-[140px] mx-auto opacity-75" />
             <p className="text-[11px] font-medium text-t-ink-muted tracking-wide">

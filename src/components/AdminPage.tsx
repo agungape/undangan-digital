@@ -1487,21 +1487,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       [
                         {
                           id: 'script',
-                          label: 'Script Klasik',
+                          label: 'Script Elegan',
                           sample: data.baby.nickname || 'Aisyah',
                           cls: 'font-script text-3xl',
                         },
                         {
                           id: 'serif',
-                          label: 'Editorial Serif',
+                          label: 'Royal Serif',
                           sample: data.baby.nickname || 'Aisyah',
                           cls: 'font-serif italic font-semibold text-2xl',
                         },
                         {
                           id: 'modern',
-                          label: 'Modern Clean',
+                          label: 'Luxury Editorial',
                           sample: data.baby.nickname || 'Aisyah',
-                          cls: 'font-sans font-bold text-xl',
+                          cls: 'font-sans font-semibold tracking-wide text-xl',
                         },
                       ] as Array<{
                         id: HeadingFontStyle;

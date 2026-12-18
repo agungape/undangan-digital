@@ -126,7 +126,7 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
   }, [wishes, filterStatus]);
 
   return (
-    <section className="px-6 sm:px-8 w-full max-w-5xl mx-auto flex flex-col justify-center gap-3 sm:gap-5">
+    <section className="px-6 sm:px-8 w-full max-w-5xl mx-auto flex flex-col justify-center gap-4 sm:gap-6">
       {/* Clean Editorial Header + Hairline Summary */}
       <div className="scroll-reveal text-center space-y-1.5">
         <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.32em] font-semibold text-t-primary-dark">
@@ -183,7 +183,7 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
           onSubmit={handleSubmit}
           className={`${
             mobileTab === 'form' ? 'block' : 'hidden lg:block'
-          } lg:col-span-5 editorial-sheet rounded-[24px] p-4 sm:p-6 space-y-2.5 sm:space-y-3`}
+          } lg:col-span-5 editorial-sheet rounded-[24px] p-5 sm:p-6 space-y-3 sm:space-y-3.5`}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
             <input
