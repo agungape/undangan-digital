@@ -153,11 +153,22 @@ export const App: React.FC = () => {
   const [pointerGlow, setPointerGlow] = useState<{ x: number; y: number }>({ x: 50, y: 35 });
 
 
+  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
+  const [isAutoScrolling, setIsAutoScrolling] = useState<boolean>(false);
+
   const isTransitioningRef = useRef<boolean>(false);
   const transitionTimerRef = useRef<number | null>(null);
   const activeLayerRef = useRef<HTMLDivElement | null>(null);
   const cascadeScrollRef = useRef<HTMLDivElement | null>(null);
   const cascadeSectionRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const lastInteractionAtRef = useRef<number>(0);
+  const isTouchActiveRef = useRef<boolean>(false);
+  const autoVirtualTopRef = useRef<number>(0);
+  const isAutoScrollingRef = useRef<boolean>(false);
+  const resumeAutoImmediatelyRef = useRef<boolean>(false);
+  const safeActiveIndexRef = useRef<number>(0);
+  const totalPagesRef = useRef<number>(0);
+  const switchPageRef = useRef<(idx: number) => void>(() => {});
   const wheelAccumRef = useRef<number>(0);
   const wheelResetTimerRef = useRef<number | null>(null);
   const touchStartRef = useRef<{
@@ -232,6 +243,8 @@ export const App: React.FC = () => {
   }, [displayData.features, displayData.gallery.length, displayData.gift.enabled]);
 
   const safeActiveIndex = Math.min(activeIndex, Math.max(0, activePages.length - 1));
+  safeActiveIndexRef.current = safeActiveIndex;
+  totalPagesRef.current = activePages.length;
 
   const getCurrentScrollContainer = useCallback(
     (): HTMLDivElement | null => activeLayerRef.current,
@@ -461,6 +474,204 @@ export const App: React.FC = () => {
     },
     [activePages.length, isPeel, safeActiveIndex]
   );
+  switchPageRef.current = switchPage;
+
+  // Smart idle auto-scroll: when guest is not scrolling/interacting, gently glides through the invitation
+  useEffect(() => {
+    if (!isOpened || isAdminPage || isCatalogPage || isAutoScrollPaused) {
+      if (isAutoScrollingRef.current) {
+        isAutoScrollingRef.current = false;
+        setIsAutoScrolling(false);
+      }
+      return;
+    }
+
+    const IDLE_RESUME_MS = 2400;
+    const CASCADE_PX_PER_SEC = 34;
+    const PAGED_INNER_PX_PER_SEC = 32;
+    const PAGED_DWELL_MS = 5600;
+
+    let rafId = 0;
+    let prevTs = performance.now();
+    lastInteractionAtRef.current = resumeAutoImmediatelyRef.current
+      ? prevTs - (IDLE_RESUME_MS - 350)
+      : prevTs;
+    resumeAutoImmediatelyRef.current = false;
+    let lastPageIdx = safeActiveIndexRef.current;
+    let pageSettledAt = lastInteractionAtRef.current;
+
+    const setScrollingFlag = (active: boolean) => {
+      if (isAutoScrollingRef.current !== active) {
+        isAutoScrollingRef.current = active;
+        setIsAutoScrolling(active);
+      }
+    };
+
+    const isAutoToggleTarget = (target: EventTarget | null) =>
+      target instanceof Element && Boolean(target.closest('[data-autoscroll-toggle="true"]'));
+
+    const markUserActivity = (target: EventTarget | null) => {
+      if (isAutoToggleTarget(target)) return;
+      const now = performance.now();
+      lastInteractionAtRef.current = now;
+      pageSettledAt = now;
+      setScrollingFlag(false);
+    };
+
+    const onWheel = (e: WheelEvent) => markUserActivity(e.target);
+    const onTouchStart = (e: TouchEvent) => {
+      if (!isAutoToggleTarget(e.target)) {
+        isTouchActiveRef.current = true;
+      }
+      markUserActivity(e.target);
+    };
+    const onTouchEnd = () => {
+      isTouchActiveRef.current = false;
+      const now = performance.now();
+      lastInteractionAtRef.current = now;
+      pageSettledAt = now;
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') {
+        markUserActivity(e.target);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => markUserActivity(e.target);
+    const onFocusIn = (e: FocusEvent) => {
+      const el = e.target as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'IFRAME') {
+        markUserActivity(el);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('keydown', onKeyDown, { passive: true });
+    window.addEventListener('focusin', onFocusIn, { passive: true });
+
+    const isBlocked = () => {
+      if (isTouchActiveRef.current || isTransitioningRef.current) return true;
+      if (document.body.dataset.galleryLightbox === 'true') return true;
+      const active = document.activeElement as HTMLElement | null;
+      const tag = active?.tagName;
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        tag === 'IFRAME' ||
+        active?.isContentEditable
+      ) {
+        return true;
+      }
+      return false;
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(Math.max(now - prevTs, 0), 64);
+      prevTs = now;
+
+      const currIdx = safeActiveIndexRef.current;
+      if (currIdx !== lastPageIdx) {
+        lastPageIdx = currIdx;
+        pageSettledAt = now;
+        autoVirtualTopRef.current = 0;
+      }
+
+      if (isBlocked()) {
+        lastInteractionAtRef.current = now;
+        pageSettledAt = now;
+        if (isScrollCascade && cascadeScrollRef.current) {
+          autoVirtualTopRef.current = cascadeScrollRef.current.scrollTop;
+        } else if (!isScrollCascade && activeLayerRef.current) {
+          autoVirtualTopRef.current = activeLayerRef.current.scrollTop;
+        }
+        setScrollingFlag(false);
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      if (now - lastInteractionAtRef.current < IDLE_RESUME_MS) {
+        if (isScrollCascade && cascadeScrollRef.current) {
+          autoVirtualTopRef.current = cascadeScrollRef.current.scrollTop;
+        } else if (!isScrollCascade && activeLayerRef.current) {
+          autoVirtualTopRef.current = activeLayerRef.current.scrollTop;
+        }
+        setScrollingFlag(false);
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      if (isScrollCascade) {
+        const scroller = cascadeScrollRef.current;
+        if (scroller) {
+          const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+          if (maxScroll > 2 && scroller.scrollTop < maxScroll - 1.5) {
+            if (Math.abs(autoVirtualTopRef.current - scroller.scrollTop) > 2.5) {
+              autoVirtualTopRef.current = scroller.scrollTop;
+            }
+            autoVirtualTopRef.current = Math.min(
+              maxScroll,
+              autoVirtualTopRef.current + (CASCADE_PX_PER_SEC * dt) / 1000
+            );
+            scroller.scrollTop = autoVirtualTopRef.current;
+            setScrollingFlag(true);
+          } else {
+            setScrollingFlag(false);
+          }
+        }
+      } else {
+        const layer = activeLayerRef.current;
+        const total = totalPagesRef.current;
+        if (layer) {
+          const maxInner = Math.max(0, layer.scrollHeight - layer.clientHeight);
+          if (maxInner > 6 && layer.scrollTop < maxInner - 1.5) {
+            if (Math.abs(autoVirtualTopRef.current - layer.scrollTop) > 2.5) {
+              autoVirtualTopRef.current = layer.scrollTop;
+            }
+            autoVirtualTopRef.current = Math.min(
+              maxInner,
+              autoVirtualTopRef.current + (PAGED_INNER_PX_PER_SEC * dt) / 1000
+            );
+            layer.scrollTop = autoVirtualTopRef.current;
+            pageSettledAt = now;
+            setScrollingFlag(true);
+          } else if (currIdx < total - 1) {
+            setScrollingFlag(true);
+            const dwellRequired = maxInner > 6 ? 2200 : PAGED_DWELL_MS;
+            if (
+              now - pageSettledAt >= dwellRequired &&
+              now - lastInteractionAtRef.current >= dwellRequired
+            ) {
+              pageSettledAt = now;
+              lastInteractionAtRef.current = now;
+              switchPageRef.current(currIdx + 1);
+            }
+          } else {
+            setScrollingFlag(false);
+          }
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('focusin', onFocusIn);
+    };
+  }, [isOpened, isAdminPage, isCatalogPage, isScrollCascade, isAutoScrollPaused]);
 
   // Keyboard navigation (disabled while gallery lightbox modal is open or in continuous vertical scroll)
   useEffect(() => {
@@ -644,6 +855,16 @@ export const App: React.FC = () => {
   const handleToggleMusic = async () => {
     const playing = await ambientMusic.toggle();
     setIsMusicPlaying(playing);
+  };
+
+  const handleToggleAutoScroll = () => {
+    setIsAutoScrollPaused((prev) => {
+      const next = !prev;
+      if (!next) {
+        resumeAutoImmediatelyRef.current = true;
+      }
+      return next;
+    });
   };
 
   const persistSettingsToServer = useCallback(
@@ -1182,6 +1403,9 @@ export const App: React.FC = () => {
         musicTitle={displayData.music.title}
         isMusicPlaying={isMusicPlaying}
         onToggleMusic={handleToggleMusic}
+        isAutoScrollPaused={isAutoScrollPaused}
+        isAutoScrolling={isAutoScrolling}
+        onToggleAutoScroll={handleToggleAutoScroll}
       />
 
       {/* Customer Live Theme Preview Switcher (Hanya muncul di mode ?tema=... / ?preview=1) */}
@@ -1212,7 +1436,7 @@ export const App: React.FC = () => {
           <div
             ref={cascadeScrollRef}
             onScroll={handleCascadeScroll}
-            className="stage-content cascade-mode cascade-scroll-window absolute top-[48px] bottom-[28px] left-[22px] right-[22px] sm:left-[28px] sm:right-[28px] z-[4] overflow-y-auto overflow-x-hidden scroll-smooth"
+            className="stage-content cascade-mode cascade-scroll-window absolute top-[48px] bottom-[28px] left-[22px] right-[22px] sm:left-[28px] sm:right-[28px] z-[4] overflow-y-auto overflow-x-hidden"
           >
             {activePages.map((page, idx) => (
               <React.Fragment key={`cascade-${page.id}`}>

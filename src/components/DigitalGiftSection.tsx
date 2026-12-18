@@ -40,11 +40,25 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
   const activeAccount = data.gift.accounts.find((a) => a.id === activeTab?.id);
   const hasGiftSection = data.gift.enabled && giftTabs.length > 0;
 
-  const renderParentsBlock = (wrapperClassName: string) => (
-    <div className={wrapperClassName}>
-      <p>Bapak {data.parents.fatherName}</p>
-      <p className="text-sm font-normal italic text-t-accent-dark">&amp;</p>
-      <p>Ibu {data.parents.motherName}</p>
+  const fatherLine = `Bapak ${data.parents.fatherName}`.trim();
+  const motherLine = `Ibu ${data.parents.motherName}`.trim();
+  const longestParentLen = Math.max(fatherLine.length, motherLine.length);
+  const parentFontSizeClass =
+    longestParentLen > 42
+      ? 'text-[clamp(0.66rem,2.55vw,1.05rem)]'
+      : longestParentLen > 34
+        ? 'text-[clamp(0.74rem,2.9vw,1.125rem)]'
+        : longestParentLen > 24
+          ? 'text-[clamp(0.84rem,3.4vw,1.25rem)]'
+          : 'text-[clamp(0.95rem,4vw,1.375rem)]';
+
+  const renderParentsBlock = (extraClassName = '') => (
+    <div
+      className={`font-serif font-semibold text-t-ink leading-snug space-y-0.5 max-w-full ${parentFontSizeClass} ${extraClassName}`}
+    >
+      <p className="whitespace-nowrap">{fatherLine}</p>
+      <p className="text-xs sm:text-sm font-normal italic text-t-accent-dark">&amp;</p>
+      <p className="whitespace-nowrap">{motherLine}</p>
     </div>
   );
 
@@ -81,7 +95,7 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
         </div>
 
         {/* Balanced Stationery Closing Card */}
-        <div className="scroll-stagger editorial-sheet rounded-[24px] sm:rounded-[28px] px-6 py-7 sm:px-10 sm:py-9 w-full space-y-4">
+        <div className="scroll-stagger editorial-sheet rounded-[24px] sm:rounded-[28px] px-4 py-7 sm:px-10 sm:py-9 w-full space-y-4">
           <div className="flex items-center justify-center gap-3 opacity-80" aria-hidden="true">
             <span className="hairline-divider w-14 sm:w-20" />
             <span className="w-2 h-2 rotate-45 bg-t-accent shrink-0" />
@@ -103,9 +117,7 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
             <p className="text-[10px] uppercase tracking-[0.26em] font-semibold text-t-accent-dark">
               Kami Yang Berbahagia
             </p>
-            {renderParentsBlock(
-              'font-serif text-xl sm:text-2xl font-semibold text-t-ink leading-snug space-y-0.5'
-            )}
+            {renderParentsBlock()}
           </div>
 
           <div className="pt-1">{renderLoveNote()}</div>
@@ -254,9 +266,7 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
           Atas kehadiran serta doa keberkahan Bapak/Ibu/Saudara/i untuk buah hati kami, kami
           sekeluarga mengucapkan terima kasih yang sebesar-besarnya.
         </p>
-        {renderParentsBlock(
-          'font-serif text-lg sm:text-2xl font-semibold text-t-ink leading-tight space-y-0.5'
-        )}
+        {renderParentsBlock()}
         <div className="pt-2 flex flex-col items-center gap-2">
           {renderLoveNote()}
           {renderAdminFooterButton()}

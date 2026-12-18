@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Clock, Copy, MapPin, Navigation, Shirt } from 'lucide-react';
+import { CalendarDays, Check, Clock, Copy, MapPin, Navigation, Shirt } from 'lucide-react';
 import { InvitationData } from '../types/invitation';
 import { CountdownSection } from './CountdownSection';
 import { QrCodeLocation } from './QrCodeLocation';
@@ -93,45 +93,84 @@ export const EventScheduleSection: React.FC<EventScheduleSectionProps> = ({ data
         </div>
       )}
 
-      {/* Single Clean Luxury Silk Sheet (No Double Inner Border!) */}
-      <div className="scroll-stagger editorial-sheet rounded-[24px] sm:rounded-[28px] px-5 py-4.5 sm:px-10 sm:py-8 max-w-xl w-full mx-auto">
+      {/* Single Clean Luxury Silk Sheet (Clear Architectural Grid & Gold Finials) */}
+      <div className="scroll-stagger editorial-sheet relative overflow-hidden rounded-[24px] sm:rounded-[28px] px-4 py-5 sm:px-9 sm:py-8 max-w-2xl w-full mx-auto">
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-75"
+          style={{
+            background:
+              'linear-gradient(90deg, transparent 5%, var(--t-accent) 50%, transparent 95%)',
+          }}
+          aria-hidden="true"
+        />
+
         {resolvedTab === 'info' && (
-          <div className="text-center space-y-4">
-            <div className="ink-seq-1 space-y-1">
-              <p className="font-serif text-2xl sm:text-3xl font-semibold text-t-ink">
-                {data.event.dateDisplay}
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-t-accent-dark">
-                <span>{data.event.hijriDateDisplay}</span>
-                <span className="text-t-accent/50">·</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-t-primary-dark">
-                  <Clock className="w-3.5 h-3.5" />
-                  {data.event.timeDisplay}
-                </span>
+          <div className="space-y-5 sm:space-y-6">
+            {/* Two Architectural Zones: Waktu Pelaksanaan & Lokasi Acara */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-t-accent/25">
+              {/* Zone 1: Waktu Pelaksanaan */}
+              <div className="ink-seq-1 pb-4 sm:pb-0 sm:pr-7 text-center flex flex-col items-center justify-between gap-3">
+                <div className="space-y-2 w-full">
+                  <div className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-t-blush/80 border border-t-accent/35 text-[9px] sm:text-[10px] uppercase tracking-[0.22em] font-semibold text-t-accent-dark">
+                    <CalendarDays className="w-3 h-3 text-t-primary-dark" />
+                    <span>Hari &amp; Tanggal</span>
+                  </div>
+
+                  <p className="font-serif text-xl sm:text-[1.4rem] font-bold text-t-ink leading-snug">
+                    {data.event.dateDisplay}
+                  </p>
+
+                  {data.event.hijriDateDisplay && (
+                    <p className="text-[11px] sm:text-xs font-medium italic text-t-accent-dark">
+                      {data.event.hijriDateDisplay}
+                    </p>
+                  )}
+                </div>
+
+                <div className="w-full pt-2.5 border-t border-t-accent/15 space-y-1">
+                  <p className="text-[9px] uppercase tracking-[0.22em] font-semibold text-t-ink-subtle">
+                    Pukul / Waktu Acara
+                  </p>
+                  <p className="inline-flex items-center justify-center gap-1.5 text-sm sm:text-base font-bold text-t-primary-dark tabular-nums">
+                    <Clock className="w-3.5 h-3.5 text-t-accent-dark shrink-0" />
+                    <span>{data.event.timeDisplay}</span>
+                  </p>
+                </div>
+              </div>
+
+              {/* Zone 2: Lokasi Acara */}
+              <div className="ink-seq-2 pt-4 sm:pt-0 sm:pl-7 text-center flex flex-col items-center justify-between gap-3">
+                <div className="space-y-2 w-full">
+                  <div className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-t-blush/80 border border-t-accent/35 text-[9px] sm:text-[10px] uppercase tracking-[0.22em] font-semibold text-t-accent-dark">
+                    <MapPin className="w-3 h-3 text-t-primary-dark" />
+                    <span>Lokasi Acara</span>
+                  </div>
+
+                  <h3 className="font-serif text-xl sm:text-[1.4rem] font-bold text-t-ink leading-snug">
+                    {data.event.venueName}
+                  </h3>
+
+                  <p className="text-xs sm:text-[13px] font-medium text-t-ink-soft max-w-xs mx-auto leading-relaxed">
+                    {formattedAddress}
+                  </p>
+                </div>
+
+                {data.event.dressCode && (
+                  <div className="w-full pt-2.5 border-t border-t-accent/15 space-y-1">
+                    <p className="text-[9px] uppercase tracking-[0.22em] font-semibold text-t-ink-subtle">
+                      Nuansa Busana (Dress Code)
+                    </p>
+                    <p className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-t-ink">
+                      <Shirt className="w-3.5 h-3.5 text-t-accent-dark shrink-0" />
+                      <span>{data.event.dressCode}</span>
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="hairline-divider max-w-[200px] mx-auto" />
-
-            <div className="ink-seq-2 space-y-1.5">
-              <h3 className="font-serif text-xl sm:text-2xl font-semibold text-t-ink">
-                {data.event.venueName}
-              </h3>
-              <p className="text-xs sm:text-sm font-medium text-t-ink-soft max-w-md mx-auto flex items-start justify-center gap-1.5 leading-relaxed">
-                <MapPin className="w-3.5 h-3.5 text-t-accent-dark shrink-0 mt-0.5" />
-                <span>{formattedAddress}</span>
-              </p>
-              {data.event.dressCode && (
-                <p className="pt-1 text-[11px] font-medium text-t-ink-muted inline-flex items-center justify-center gap-1.5">
-                  <Shirt className="w-3.5 h-3.5 text-t-accent-dark" />
-                  <span>
-                    Dress Code: <strong className="text-t-ink">{data.event.dressCode}</strong>
-                  </span>
-                </p>
-              )}
-            </div>
-
-            <div className="ink-seq-3 flex flex-wrap justify-center gap-3 pt-1">
+            {/* Clear Luxury Action Row */}
+            <div className="ink-seq-3 pt-4 border-t border-t-accent/20 flex flex-wrap justify-center gap-2.5 sm:gap-3">
               <a
                 href={data.event.mapsUrl}
                 target="_blank"
@@ -149,12 +188,12 @@ export const EventScheduleSection: React.FC<EventScheduleSectionProps> = ({ data
                 {copiedAddress ? (
                   <>
                     <Check className="w-3.5 h-3.5" style={{ color: 'var(--t-status-hadir)' }} />
-                    Tersalin
+                    Alamat Tersalin
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5 text-t-accent-dark" />
-                    Salin Alamat
+                    Salin Alamat Lengkap
                   </>
                 )}
               </button>
