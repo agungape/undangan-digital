@@ -1,0 +1,224 @@
+import { DEFAULT_INVITATION_DATA, DEFAULT_WISHES } from '../data/defaultInvitation';
+import { HeadingFontStyle } from '../data/themes';
+import { InvitationData, RsvpWish } from '../types/invitation';
+
+const INVITATION_STORAGE_KEY = 'aqiqah_invitation_data_v1';
+const WISHES_STORAGE_KEY = 'aqiqah_wishes_v1';
+const AAMIIN_STORAGE_KEY = 'aqiqah_aamiin_count_v1';
+const VIDEO_PEEL_MIGRATION_KEY = 'aqiqah_video_peel_v1';
+const IVORY_PRESET_MIGRATION_KEY = 'aqiqah_ivory_preset_v1';
+const GALLERY_DEFAULT_MIGRATION_KEY = 'aqiqah_gallery_enabled_v1';
+
+export function normalizeInvitationData(parsed: Partial<InvitationData>): InvitationData {
+  const appearance = { ...DEFAULT_INVITATION_DATA.appearance, ...(parsed.appearance ?? {}) };
+
+  const storedStyle = appearance.transitionStyle as string;
+  if (
+    storedStyle === 'morph' ||
+    storedStyle === 'layered-reveal' ||
+    !localStorage.getItem(VIDEO_PEEL_MIGRATION_KEY)
+  ) {
+    appearance.transitionStyle = 'book-turn';
+    localStorage.setItem(VIDEO_PEEL_MIGRATION_KEY, '1');
+  }
+
+  if (!localStorage.getItem(IVORY_PRESET_MIGRATION_KEY)) {
+    appearance.themeId = 'ivory';
+    appearance.transitionStyle = 'book-turn';
+    localStorage.setItem(IVORY_PRESET_MIGRATION_KEY, '1');
+  }
+
+  const rawFeatures = parsed.features ?? ({} as Partial<InvitationData['features']>);
+  const features = {
+    showNameMeanings: rawFeatures.showNameMeanings ?? DEFAULT_INVITATION_DATA.features.showNameMeanings,
+    showCountdown: rawFeatures.showCountdown ?? DEFAULT_INVITATION_DATA.features.showCountdown,
+    showRundown: rawFeatures.showRundown ?? DEFAULT_INVITATION_DATA.features.showRundown,
+    showMapEmbed: rawFeatures.showMapEmbed ?? DEFAULT_INVITATION_DATA.features.showMapEmbed,
+    showQrLocation: rawFeatures.showQrLocation ?? DEFAULT_INVITATION_DATA.features.showQrLocation,
+    showDoa: rawFeatures.showDoa ?? DEFAULT_INVITATION_DATA.features.showDoa,
+    showGallery: rawFeatures.showGallery ?? DEFAULT_INVITATION_DATA.features.showGallery,
+    showRsvp: rawFeatures.showRsvp ?? DEFAULT_INVITATION_DATA.features.showRsvp,
+    enableOrnaments: rawFeatures.enableOrnaments ?? DEFAULT_INVITATION_DATA.features.enableOrnaments,
+    enablePetals: rawFeatures.enablePetals ?? DEFAULT_INVITATION_DATA.features.enablePetals,
+  };
+
+  let gallery = Array.isArray(parsed.gallery) ? parsed.gallery : DEFAULT_INVITATION_DATA.gallery;
+
+  if (!localStorage.getItem(GALLERY_DEFAULT_MIGRATION_KEY)) {
+    features.showGallery = true;
+    const isLegacyStub =
+      gallery.length <= 2 && gallery.some((item) => item.imageUrl === '/images/floral-wreath.svg');
+    if (isLegacyStub || gallery.length === 0) {
+      gallery = DEFAULT_INVITATION_DATA.gallery;
+    }
+    localStorage.setItem(GALLERY_DEFAULT_MIGRATION_KEY, '1');
+  }
+
+  const rawBaby = parsed.baby ?? ({} as Partial<InvitationData['baby']>);
+  const rawParents = parsed.parents ?? ({} as Partial<InvitationData['parents']>);
+  const rawMusic = parsed.music ?? ({} as Partial<InvitationData['music']>);
+
+  return {
+    appearance,
+    features,
+    baby: {
+      nickname: rawBaby.nickname ?? DEFAULT_INVITATION_DATA.baby.nickname,
+      fullName: rawBaby.fullName ?? DEFAULT_INVITATION_DATA.baby.fullName,
+      nameMeanings: Array.isArray(rawBaby.nameMeanings)
+        ? rawBaby.nameMeanings
+        : DEFAULT_INVITATION_DATA.baby.nameMeanings,
+      childOrder: rawBaby.childOrder ?? DEFAULT_INVITATION_DATA.baby.childOrder,
+      photoUrl: rawBaby.photoUrl ?? DEFAULT_INVITATION_DATA.baby.photoUrl,
+    },
+    parents: {
+      fatherName: rawParents.fatherName ?? DEFAULT_INVITATION_DATA.parents.fatherName,
+      motherName: rawParents.motherName ?? DEFAULT_INVITATION_DATA.parents.motherName,
+      familyNote: rawParents.familyNote ?? DEFAULT_INVITATION_DATA.parents.familyNote,
+    },
+    event: { ...DEFAULT_INVITATION_DATA.event, ...(parsed.event ?? {}) },
+    gift: { ...DEFAULT_INVITATION_DATA.gift, ...(parsed.gift ?? {}) },
+    gallery,
+    music: {
+      enabled: rawMusic.enabled ?? DEFAULT_INVITATION_DATA.music.enabled,
+      sourceType: rawMusic.sourceType ?? DEFAULT_INVITATION_DATA.music.sourceType,
+      presetId: rawMusic.presetId ?? DEFAULT_INVITATION_DATA.music.presetId,
+      title: rawMusic.title ?? DEFAULT_INVITATION_DATA.music.title,
+      customAudioUrl: rawMusic.customAudioUrl ?? DEFAULT_INVITATION_DATA.music.customAudioUrl,
+      uploadedFileName: rawMusic.uploadedFileName ?? DEFAULT_INVITATION_DATA.music.uploadedFileName,
+    },
+    shareTemplate: {
+      ...DEFAULT_INVITATION_DATA.shareTemplate,
+      ...(parsed.shareTemplate ?? {}),
+    },
+  };
+}
+
+export function loadInvitationData(): InvitationData {
+  try {
+    const raw = localStorage.getItem(INVITATION_STORAGE_KEY);
+    if (!raw) return DEFAULT_INVITATION_DATA;
+    return normalizeInvitationData(JSON.parse(raw) as Partial<InvitationData>);
+  } catch {
+    return DEFAULT_INVITATION_DATA;
+  }
+}
+
+export function saveInvitationData(data: InvitationData): void {
+  try {
+    localStorage.setItem(INVITATION_STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(VIDEO_PEEL_MIGRATION_KEY, '1');
+    localStorage.setItem(IVORY_PRESET_MIGRATION_KEY, '1');
+    localStorage.setItem(GALLERY_DEFAULT_MIGRATION_KEY, '1');
+  } catch {
+    // Ignore quota errors cleanly
+  }
+}
+
+export function resetInvitationData(): InvitationData {
+  try {
+    localStorage.removeItem(INVITATION_STORAGE_KEY);
+  } catch {
+    // Ignore
+  }
+  return DEFAULT_INVITATION_DATA;
+}
+
+export function loadWishes(): RsvpWish[] {
+  try {
+    const raw = localStorage.getItem(WISHES_STORAGE_KEY);
+    if (!raw) return DEFAULT_WISHES;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : DEFAULT_WISHES;
+  } catch {
+    return DEFAULT_WISHES;
+  }
+}
+
+export function saveWishes(wishes: RsvpWish[]): void {
+  try {
+    localStorage.setItem(WISHES_STORAGE_KEY, JSON.stringify(wishes));
+  } catch {
+    // Ignore
+  }
+}
+
+export function resetWishes(): RsvpWish[] {
+  try {
+    localStorage.removeItem(WISHES_STORAGE_KEY);
+  } catch {
+    // Ignore
+  }
+  return DEFAULT_WISHES;
+}
+
+export function loadAamiinCount(): number {
+  try {
+    const raw = localStorage.getItem(AAMIIN_STORAGE_KEY);
+    const num = raw ? Number(raw) : NaN;
+    return Number.isFinite(num) && num >= 0 ? num : 48;
+  } catch {
+    return 48;
+  }
+}
+
+export function saveAamiinCount(count: number): void {
+  try {
+    localStorage.setItem(AAMIIN_STORAGE_KEY, String(count));
+  } catch {
+    // Ignore
+  }
+}
+
+export function getUrlState(): { guestName: string; isAdmin: boolean; sessionLabel: string } {
+  if (typeof window === 'undefined') {
+    return { guestName: '', isAdmin: false, sessionLabel: '' };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const to = (params.get('to') || params.get('kepada') || '').trim();
+  const mode = (params.get('mode') || '').toLowerCase();
+  const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  const sessionLabel = (params.get('sesi') || '').trim();
+
+  const isAdmin =
+    pathname === '/admin' ||
+    pathname.endsWith('/admin') ||
+    mode === 'admin' ||
+    mode === 'editor' ||
+    hash === '#admin' ||
+    hash === '#/admin' ||
+    hash === '#editor';
+
+  return {
+    guestName: to,
+    isAdmin,
+    sessionLabel,
+  };
+}
+
+export function buildGuestInvitationUrl(guestName: string, sessionLabel?: string): string {
+  const url = new URL(window.location.origin + '/');
+  if (guestName.trim()) {
+    url.searchParams.set('to', guestName.trim());
+  }
+  if (sessionLabel && sessionLabel.trim()) {
+    url.searchParams.set('sesi', sessionLabel.trim());
+  }
+  return url.toString();
+}
+
+export function getHeadingFontClass(style: HeadingFontStyle, size: 'cover' | 'hero' = 'cover'): string {
+  if (style === 'serif') {
+    return size === 'hero'
+      ? 'font-serif italic font-semibold text-4xl sm:text-5xl md:text-6xl'
+      : 'font-serif italic font-semibold text-4xl sm:text-5xl';
+  }
+  if (style === 'modern') {
+    return size === 'hero'
+      ? 'font-sans font-bold tracking-tight text-3xl sm:text-5xl md:text-6xl'
+      : 'font-sans font-bold tracking-tight text-3xl sm:text-4xl';
+  }
+  return size === 'hero'
+    ? 'font-script text-5xl sm:text-6xl md:text-7xl'
+    : 'font-script text-5xl sm:text-6xl';
+}

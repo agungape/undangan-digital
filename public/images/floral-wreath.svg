@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <rect width="800" height="800" fill="#FDF8F5"/>
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F7E8EA" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#FDF8F5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC29B"/>
+      <stop offset="50%" stop-color="#C69C6D"/>
+      <stop offset="100%" stop-color="#9B7448"/>
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7BFC4"/>
+      <stop offset="60%" stop-color="#C88790"/>
+      <stop offset="100%" stop-color="#A8616B"/>
+    </linearGradient>
+  </defs>
+  <circle cx="400" cy="400" r="340" fill="url(#bgGlow)"/>
+  <!-- Outer geometric Islamic octagonal gold frame -->
+  <circle cx="400" cy="400" r="245" stroke="url(#goldGrad)" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.65"/>
+  <circle cx="400" cy="400" r="228" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.8"/>
+  <!-- Crescent & Star top center -->
+  <path d="M408 110 C385 114, 372 135, 378 158 C384 180, 408 192, 429 182 C408 184, 393 170, 392 150 C391 131, 398 118, 408 110 Z" fill="url(#goldGrad)"/>
+  <path d="M424 134 L427 142 L435 145 L427 148 L424 156 L421 148 L413 145 L421 142 Z" fill="url(#goldGrad)"/>
+  <!-- Botanical sage & dusty rose wreath clusters -->
+  <g opacity="0.9">
+    <!-- Left cluster -->
+    <ellipse cx="195" cy="315" rx="34" ry="14" transform="rotate(-35 195 315)" fill="#A8B8A2" opacity="0.55"/>
+    <ellipse cx="170" cy="365" rx="38" ry="15" transform="rotate(-12 170 365)" fill="#96AA92" opacity="0.6"/>
+    <ellipse cx="185" cy="420" rx="36" ry="14" transform="rotate(20 185 420)" fill="#A8B8A2" opacity="0.55"/>
+    <ellipse cx="215" cy="475" rx="32" ry="13" transform="rotate(42 215 475)" fill="#96AA92" opacity="0.5"/>
+    <!-- Left peonies -->
+    <circle cx="205" cy="385" r="36" fill="#F2D4D7"/>
+    <circle cx="205" cy="385" r="24" fill="url(#roseGrad)" opacity="0.85"/>
+    <circle cx="205" cy="385" r="11" fill="#98525D" opacity="0.65"/>
+    <circle cx="240" cy="445" r="24" fill="#EBD0D3"/>
+    <circle cx="240" cy="445" r="14" fill="#C88790" opacity="0.8"/>
+    <circle cx="222" cy="328" r="18" fill="#F4DCE0"/>
+    <circle cx="222" cy="328" r="9" fill="#B76E79" opacity="0.75"/>
+    <!-- Right cluster -->
+    <ellipse cx="605" cy="315" rx="34" ry="14" transform="rotate(35 605 315)" fill="#A8B8A2" opacity="0.55"/>
+    <ellipse cx="630" cy="365" rx="38" ry="15" transform="rotate(12 630 365)" fill="#96AA92" opacity="0.6"/>
+    <ellipse cx="615" cy="420" rx="36" ry="14" transform="rotate(-20 615 420)" fill="#A8B8A2" opacity="0.55"/>
+    <ellipse cx="585" cy="475" rx="32" ry="13" transform="rotate(-42 585 475)" fill="#96AA92" opacity="0.5"/>
+    <!-- Right peonies -->
+    <circle cx="595" cy="385" r="36" fill="#F2D4D7"/>
+    <circle cx="595" cy="385" r="24" fill="url(#roseGrad)" opacity="0.85"/>
+    <circle cx="595" cy="385" r="11" fill="#98525D" opacity="0.65"/>
+    <circle cx="560" cy="445" r="24" fill="#EBD0D3"/>
+    <circle cx="560" cy="445" r="14" fill="#C88790" opacity="0.8"/>
+    <circle cx="578" cy="328" r="18" fill="#F4DCE0"/>
+    <circle cx="578" cy="328" r="9" fill="#B76E79" opacity="0.75"/>
+    <!-- Bottom floral crest -->
+    <circle cx="400" cy="625" r="34" fill="#F2D4D7"/>
+    <circle cx="400" cy="625" r="21" fill="url(#roseGrad)" opacity="0.88"/>
+    <circle cx="400" cy="625" r="9" fill="#98525D" opacity="0.65"/>
+    <circle cx="352" cy="614" r="21" fill="#EED2D6"/>
+    <circle cx="352" cy="614" r="11" fill="#B76E79" opacity="0.7"/>
+    <circle cx="448" cy="614" r="21" fill="#EED2D6"/>
+    <circle cx="448" cy="614" r="11" fill="#B76E79" opacity="0.7"/>
+  </g>
+  <!-- Center calligraphic blessing text -->
+  <text x="400" y="375" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="34" fill="#98525D">Welcome Little Princess</text>
+  <text x="400" y="425" text-anchor="middle" font-family="Georgia, serif" font-size="20" letter-spacing="4" fill="#9B7448">WALIMATUL AQIQAH</text>
+  <line x1="310" y1="450" x2="490" y2="450" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.7"/>
+  <text x="400" y="485" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#705B5D">Doa &amp; Harapan Terbaik Untuk Si Kecil</text>
+</svg>

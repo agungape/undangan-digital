@@ -1,0 +1,1171 @@
+@import "tailwindcss";
+
+/* =====================================================
+   NOIR & GOLD LUXURY PALETTES
+   Deep jewel-tone grounds, champagne-gold foil accents, ivory ink.
+   Semantic note: "-dark" tokens hold the BRIGHT foil/ivory accent used for strong text on deep grounds.
+   ===================================================== */
+:root,
+[data-theme="rose"] {
+  /* Bordeaux Wine & Champagne Gold */
+  --t-bg: #1E0B12;
+  --t-bg-alt: #2C1019;
+  --t-surface: #3A1624;
+  --t-primary: #D79DA2;
+  --t-primary-dark: #F0CCC6;
+  --t-primary-soft: #5A2A38;
+  --t-blush: #33141F;
+  --t-accent: #D6B173;
+  --t-accent-light: #46301F;
+  --t-accent-dark: #EBD099;
+  --t-border: rgba(214, 177, 115, 0.34);
+  --t-ink: #FBF3E6;
+  --t-ink-soft: #F0E4D1;
+  --t-ink-muted: #DBCAB2;
+  --t-ink-subtle: #C2B099;
+  --t-petal-a: rgba(215, 157, 162, 0.5);
+  --t-petal-b: rgba(214, 177, 115, 0.44);
+  --t-glow-a: rgba(168, 62, 92, 0.42);
+  --t-glow-b: rgba(214, 177, 115, 0.26);
+  --t-glow-c: rgba(64, 22, 38, 0.9);
+  --t-glow-d: rgba(122, 56, 112, 0.4);
+  --t-mood-twilight-a: #240E19;
+  --t-mood-twilight-b: #3A152B;
+  --t-mood-gold-a: #2D1610;
+  --t-mood-gold-b: #4B2E1B;
+  --t-mood-silk-a: #2B101B;
+  --t-mood-silk-b: #44192A;
+  --t-shadow: rgba(0, 0, 0, 0.55);
+  --t-glass: rgba(58, 22, 36, 0.58);
+  --t-glass-strong: rgba(76, 30, 48, 0.74);
+  --t-glass-border: rgba(214, 177, 115, 0.34);
+  --t-leaf-a: #6E8F72;
+  --t-leaf-b: #86A88A;
+  --t-wax-a: #CC6272;
+  --t-wax-b: #8F2F40;
+  --t-wax-c: #5A1826;
+  --t-on-gold: #2B1B0C;
+  --t-input-bg: rgba(0, 0, 0, 0.26);
+  --t-input-focus-bg: rgba(0, 0, 0, 0.42);
+  --t-chip-bg: rgba(255, 255, 255, 0.06);
+  --t-chip-hover-bg: rgba(255, 255, 255, 0.12);
+  --t-audio-bg: rgba(0, 0, 0, 0.36);
+  --t-status-hadir: #6EE7B7;
+  --t-status-ragu: #FCD34D;
+  --t-status-absen: #FDA4AF;
+}
+
+[data-theme="blue"] {
+  /* Midnight Navy & Champagne Gold */
+  --t-bg: #0B1424;
+  --t-bg-alt: #101D33;
+  --t-surface: #16263F;
+  --t-primary: #8FB4DE;
+  --t-primary-dark: #C6DCF5;
+  --t-primary-soft: #213656;
+  --t-blush: #12213A;
+  --t-accent: #D3B47C;
+  --t-accent-light: #2E2A22;
+  --t-accent-dark: #EAD29E;
+  --t-border: rgba(211, 180, 124, 0.34);
+  --t-ink: #F7F4EB;
+  --t-ink-soft: #E8E6DD;
+  --t-ink-muted: #C9CFDA;
+  --t-ink-subtle: #A4AFC0;
+  --t-petal-a: rgba(143, 180, 222, 0.5);
+  --t-petal-b: rgba(211, 180, 124, 0.44);
+  --t-glow-a: rgba(64, 118, 192, 0.4);
+  --t-glow-b: rgba(211, 180, 124, 0.24);
+  --t-glow-c: rgba(14, 28, 50, 0.9);
+  --t-glow-d: rgba(88, 98, 184, 0.34);
+  --t-mood-twilight-a: #0C1830;
+  --t-mood-twilight-b: #14274B;
+  --t-mood-gold-a: #171B26;
+  --t-mood-gold-b: #2B2819;
+  --t-mood-silk-a: #0E1B32;
+  --t-mood-silk-b: #172C4F;
+  --t-shadow: rgba(0, 0, 0, 0.55);
+  --t-glass: rgba(18, 34, 58, 0.58);
+  --t-glass-strong: rgba(26, 46, 76, 0.74);
+  --t-glass-border: rgba(211, 180, 124, 0.34);
+  --t-leaf-a: #6F9AA0;
+  --t-leaf-b: #88B1B7;
+  --t-wax-a: #74A0D0;
+  --t-wax-b: #416E9E;
+  --t-wax-c: #22416A;
+  --t-on-gold: #2B1B0C;
+}
+
+[data-theme="sage"] {
+  /* Deep Emerald & Champagne Gold */
+  --t-bg: #0A1B14;
+  --t-bg-alt: #10261C;
+  --t-surface: #163326;
+  --t-primary: #8FBF9C;
+  --t-primary-dark: #C2E6CC;
+  --t-primary-soft: #1F4030;
+  --t-blush: #12291E;
+  --t-accent: #D3B176;
+  --t-accent-light: #2C2A1B;
+  --t-accent-dark: #EAD197;
+  --t-border: rgba(211, 177, 118, 0.34);
+  --t-ink: #F6F4E9;
+  --t-ink-soft: #E6E8DB;
+  --t-ink-muted: #C5D0C2;
+  --t-ink-subtle: #9FB0A2;
+  --t-petal-a: rgba(143, 191, 156, 0.5);
+  --t-petal-b: rgba(211, 177, 118, 0.44);
+  --t-glow-a: rgba(56, 142, 94, 0.36);
+  --t-glow-b: rgba(211, 177, 118, 0.24);
+  --t-glow-c: rgba(12, 36, 26, 0.9);
+  --t-glow-d: rgba(58, 122, 122, 0.3);
+  --t-mood-twilight-a: #0B2019;
+  --t-mood-twilight-b: #133228;
+  --t-mood-gold-a: #161D13;
+  --t-mood-gold-b: #2C2A18;
+  --t-mood-silk-a: #0E251B;
+  --t-mood-silk-b: #17392B;
+  --t-shadow: rgba(0, 0, 0, 0.55);
+  --t-glass: rgba(18, 44, 32, 0.58);
+  --t-glass-strong: rgba(26, 60, 44, 0.74);
+  --t-glass-border: rgba(211, 177, 118, 0.34);
+  --t-leaf-a: #6F9176;
+  --t-leaf-b: #8EAD93;
+  --t-wax-a: #73A67F;
+  --t-wax-b: #417752;
+  --t-wax-c: #244B34;
+  --t-on-gold: #2B1B0C;
+}
+
+[data-theme="terracotta"] {
+  /* Espresso Bronze & Champagne Gold */
+  --t-bg: #1D120C;
+  --t-bg-alt: #2A1A11;
+  --t-surface: #38231A;
+  --t-primary: #D49C7C;
+  --t-primary-dark: #F0C7AA;
+  --t-primary-soft: #4A2D20;
+  --t-blush: #2F1D14;
+  --t-accent: #D7B174;
+  --t-accent-light: #3B2B1D;
+  --t-accent-dark: #ECD198;
+  --t-border: rgba(215, 177, 116, 0.34);
+  --t-ink: #FAF1E4;
+  --t-ink-soft: #EEE1CD;
+  --t-ink-muted: #D4C2A9;
+  --t-ink-subtle: #B6A38B;
+  --t-petal-a: rgba(212, 156, 124, 0.5);
+  --t-petal-b: rgba(215, 177, 116, 0.44);
+  --t-glow-a: rgba(184, 98, 62, 0.38);
+  --t-glow-b: rgba(215, 177, 116, 0.26);
+  --t-glow-c: rgba(46, 27, 18, 0.9);
+  --t-glow-d: rgba(150, 82, 72, 0.32);
+  --t-mood-twilight-a: #25150E;
+  --t-mood-twilight-b: #3A2117;
+  --t-mood-gold-a: #2B1C0F;
+  --t-mood-gold-b: #4B3117;
+  --t-mood-silk-a: #2D1911;
+  --t-mood-silk-b: #452819;
+  --t-shadow: rgba(0, 0, 0, 0.55);
+  --t-glass: rgba(56, 35, 26, 0.58);
+  --t-glass-strong: rgba(74, 46, 34, 0.74);
+  --t-glass-border: rgba(215, 177, 116, 0.34);
+  --t-leaf-a: #8C866B;
+  --t-leaf-b: #A8A186;
+  --t-wax-a: #CC8668;
+  --t-wax-b: #924C2E;
+  --t-wax-c: #5B2B17;
+  --t-on-gold: #2B1B0C;
+}
+
+[data-theme="ivory"] {
+  /* Pure Ivory White (Dominant) + Botanical Emerald Green & Sunlit Yellow-Gold */
+  --t-bg: #FFFFFF;
+  --t-bg-alt: #F6FAF4;
+  --t-surface: #FFFFFF;
+  --t-primary: #2D7A4E;
+  --t-primary-dark: #1A5634;
+  --t-primary-soft: #D6EAD9;
+  --t-blush: #EFF6EE;
+  --t-accent: #DDB228;
+  --t-accent-light: #FDF6DA;
+  --t-accent-dark: #8C6808;
+  --t-border: rgba(212, 170, 42, 0.42);
+  --t-ink: #13261B;
+  --t-ink-soft: #263E2F;
+  --t-ink-muted: #455F4E;
+  --t-ink-subtle: #627B6B;
+  --t-petal-a: rgba(45, 122, 78, 0.34);
+  --t-petal-b: rgba(232, 194, 62, 0.48);
+  --t-glow-a: rgba(138, 204, 158, 0.28);
+  --t-glow-b: rgba(246, 214, 94, 0.32);
+  --t-glow-c: rgba(255, 255, 255, 0.98);
+  --t-glow-d: rgba(196, 228, 152, 0.28);
+  --t-mood-twilight-a: #FAFCF8;
+  --t-mood-twilight-b: #EEF5EC;
+  --t-mood-gold-a: #FFFDF6;
+  --t-mood-gold-b: #FBF3D5;
+  --t-mood-silk-a: #FFFFFF;
+  --t-mood-silk-b: #F1F7EE;
+  --t-shadow: rgba(26, 86, 52, 0.12);
+  --t-glass: rgba(255, 255, 255, 0.88);
+  --t-glass-strong: rgba(255, 255, 255, 0.96);
+  --t-glass-border: rgba(212, 170, 42, 0.38);
+  --t-leaf-a: #2D7A4E;
+  --t-leaf-b: #92BA54;
+  --t-wax-a: #E8C347;
+  --t-wax-b: #BE931B;
+  --t-wax-c: #7D5D08;
+  --t-on-gold: #FFFFFF;
+  --t-input-bg: rgba(255, 255, 255, 0.96);
+  --t-input-focus-bg: #FFFFFF;
+  --t-chip-bg: rgba(45, 122, 78, 0.06);
+  --t-chip-hover-bg: rgba(45, 122, 78, 0.13);
+  --t-audio-bg: rgba(255, 255, 255, 0.9);
+  --t-status-hadir: #166534;
+  --t-status-ragu: #92400E;
+  --t-status-absen: #9F1239;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
+
+  --color-t-bg: var(--t-bg);
+  --color-t-bg-alt: var(--t-bg-alt);
+  --color-t-surface: var(--t-surface);
+  --color-t-primary: var(--t-primary);
+  --color-t-primary-dark: var(--t-primary-dark);
+  --color-t-primary-soft: var(--t-primary-soft);
+  --color-t-blush: var(--t-blush);
+  --color-t-accent: var(--t-accent);
+  --color-t-accent-light: var(--t-accent-light);
+  --color-t-accent-dark: var(--t-accent-dark);
+  --color-t-border: var(--t-border);
+  --color-t-ink: var(--t-ink);
+  --color-t-ink-soft: var(--t-ink-soft);
+  --color-t-ink-muted: var(--t-ink-muted);
+  --color-t-ink-subtle: var(--t-ink-subtle);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--t-bg);
+    color: var(--t-ink);
+  }
+
+  body {
+    overflow-x: hidden;
+    overscroll-behavior: none;
+    background-color: var(--t-bg);
+    color: var(--t-ink);
+  }
+}
+
+/* =====================================================
+   Per-Page Crossfading Glossy Aurora Backgrounds
+   ===================================================== */
+.luxury-aurora-bg {
+  background:
+    radial-gradient(1100px circle at 15% 12%, var(--t-glow-a), transparent 55%),
+    radial-gradient(950px circle at 85% 20%, var(--t-glow-b), transparent 58%),
+    linear-gradient(155deg, var(--t-bg) 0%, var(--t-glow-c) 50%, var(--t-bg-alt) 100%);
+}
+
+/* 5 Truly Distinct Per-Page Background Moods */
+.bg-mood-0 {
+  /* Page 1: Radiant Alabaster Dawn */
+  background:
+    radial-gradient(900px circle at 18% 15%, var(--t-glow-a), transparent 58%),
+    radial-gradient(850px circle at 85% 82%, var(--t-glow-b), transparent 58%),
+    linear-gradient(145deg, var(--t-bg) 0%, var(--t-glow-c) 52%, var(--t-bg-alt) 100%);
+}
+
+.bg-mood-1 {
+  /* Page 2: Warm Champagne Sunlit Gold */
+  background:
+    radial-gradient(950px circle at 82% 16%, var(--t-glow-b), transparent 54%),
+    radial-gradient(850px circle at 16% 84%, var(--t-glow-b), transparent 58%),
+    linear-gradient(160deg, var(--t-mood-gold-a) 0%, var(--t-accent-light) 56%, var(--t-mood-gold-b) 100%);
+}
+
+.bg-mood-2 {
+  /* Page 3: Serene Velvet Twilight Dusk */
+  background:
+    radial-gradient(900px circle at 50% 20%, var(--t-glow-d), transparent 58%),
+    radial-gradient(850px circle at 85% 86%, var(--t-glow-a), transparent 56%),
+    linear-gradient(140deg, var(--t-mood-twilight-a) 0%, var(--t-mood-twilight-b) 55%, var(--t-bg-alt) 100%);
+}
+
+.bg-mood-3 {
+  /* Page 4: Fresh Blossom Silk Ribbon */
+  background:
+    radial-gradient(1000px circle at 14% 26%, var(--t-glow-a), transparent 54%),
+    radial-gradient(900px circle at 88% 72%, var(--t-glow-b), transparent 56%),
+    linear-gradient(135deg, var(--t-mood-silk-a) 0%, var(--t-mood-silk-b) 52%, var(--t-blush) 100%);
+}
+
+.bg-mood-4 {
+  /* Page 5: Golden-Rose Sunset Horizon */
+  background:
+    radial-gradient(1050px circle at 50% 90%, var(--t-glow-b), transparent 54%),
+    radial-gradient(850px circle at 20% 16%, var(--t-glow-a), transparent 56%),
+    linear-gradient(180deg, var(--t-glow-c) 0%, var(--t-blush) 45%, var(--t-mood-gold-b) 100%);
+}
+
+.bg-mood-5 {
+  /* Page 6: Luminous Silk Pearl & Champagne Dusk */
+  background:
+    radial-gradient(960px circle at 50% 18%, var(--t-glow-b), transparent 56%),
+    radial-gradient(880px circle at 22% 84%, var(--t-glow-d), transparent 58%),
+    linear-gradient(155deg, var(--t-bg-alt) 0%, var(--t-bg) 52%, var(--t-accent-light) 100%);
+}
+
+/* Subtle Luxury Editorial Sheet (clean translucent silk surface, single fine hairline border) */
+.editorial-sheet {
+  position: relative;
+  background: linear-gradient(165deg, var(--t-glass-strong) 0%, var(--t-glass) 100%);
+  backdrop-filter: blur(20px) saturate(125%);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  border: 1px solid var(--t-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.18),
+    0 26px 56px -28px var(--t-shadow);
+}
+
+[data-theme="ivory"] .editorial-sheet {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 22px 48px -24px var(--t-shadow);
+}
+
+.editorial-btn-primary {
+  position: relative;
+  overflow: hidden;
+  color: var(--t-on-gold);
+  font-weight: 700;
+  background: linear-gradient(
+    135deg,
+    var(--t-accent-dark) 0%,
+    var(--t-accent) 58%,
+    color-mix(in srgb, var(--t-accent) 68%, black) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 12px 28px -12px rgba(0, 0, 0, 0.6);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.editorial-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 16px 32px -12px var(--t-shadow);
+}
+
+.editorial-btn-ghost {
+  color: var(--t-ink);
+  background: var(--t-chip-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--t-glass-border);
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+.editorial-btn-ghost:hover {
+  background: var(--t-chip-hover-bg);
+  border-color: var(--t-accent);
+  transform: translateY(-1px);
+}
+
+[data-theme="ivory"] .editorial-btn-primary,
+[data-theme="ivory"] .gloss-button {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #2D7A4E 0%, #1E5D38 60%, #17492C 100%);
+  border: 1px solid rgba(232, 195, 71, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 235, 152, 0.52),
+    0 12px 26px -12px rgba(26, 86, 52, 0.32);
+}
+
+[data-theme="ivory"] .envelope-door-surface {
+  background:
+    radial-gradient(620px circle at 50% 34%, rgba(246, 214, 94, 0.24), transparent 64%),
+    radial-gradient(520px circle at 15% 85%, rgba(138, 204, 158, 0.22), transparent 62%),
+    linear-gradient(160deg, #FFFFFF 0%, #FAFDF8 54%, #FBF6E3 100%);
+}
+
+/* Serene ambient breathing halo for Cover Wax Seal (replaces ping ring) */
+@keyframes sealBreath {
+  0%, 100% {
+    opacity: 0.32;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.58;
+    transform: scale(1.06);
+  }
+}
+
+.wax-ambient-glow {
+  animation: sealBreath 4.2s ease-in-out infinite;
+}
+
+/* =====================================================
+   Double-Door Parchment Envelope & 3D Wax Seal
+   ===================================================== */
+.envelope-door-surface {
+  background:
+    radial-gradient(600px circle at 50% 35%, rgba(214, 177, 115, 0.2), transparent 65%),
+    linear-gradient(160deg, var(--t-bg) 0%, var(--t-bg-alt) 48%, var(--t-accent-light) 100%);
+}
+
+.wax-seal-3d {
+  background: radial-gradient(
+    circle at 32% 28%,
+    var(--t-wax-a) 0%,
+    var(--t-wax-b) 56%,
+    var(--t-wax-c) 100%
+  );
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.42),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.35),
+    0 18px 34px -10px rgba(0, 0, 0, 0.38),
+    0 0 0 6px rgba(255, 255, 255, 0.16);
+}
+
+/* =====================================================
+   Ambient Light Orbs (Soft Diffuse Atmospheric Motion)
+   ===================================================== */
+@keyframes orbDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.05);
+  }
+}
+
+@keyframes orbDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 20px, 0) scale(1.04);
+  }
+}
+
+.animate-orb-a {
+  animation: orbDriftA 18s ease-in-out infinite;
+}
+
+.animate-orb-b {
+  animation: orbDriftB 22s ease-in-out infinite;
+}
+
+/* =====================================================
+   Pearl Glass, Foil Text & Silk Paper Micro-Grain
+   ===================================================== */
+.pearl-glass {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    var(--t-glass-strong) 0%,
+    var(--t-glass) 52%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  border: 1px solid var(--t-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 24px 60px -24px var(--t-shadow);
+}
+
+.pearl-pill {
+  background: linear-gradient(135deg, var(--t-glass-strong) 0%, var(--t-glass) 100%);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid var(--t-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.18),
+    0 10px 28px -14px var(--t-shadow);
+}
+
+.gloss-button {
+  position: relative;
+  overflow: hidden;
+  color: var(--t-on-gold);
+  background: linear-gradient(
+    135deg,
+    var(--t-accent-dark) 0%,
+    var(--t-accent) 58%,
+    color-mix(in srgb, var(--t-accent) 68%, black) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    0 14px 32px -10px var(--t-shadow);
+}
+
+.gloss-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.36) 45%,
+    rgba(255, 255, 255, 0.08) 55%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gloss-button:hover::after {
+  transform: translateX(120%);
+}
+
+.metallic-gift-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    var(--t-blush) 45%,
+    var(--t-accent-light) 100%
+  );
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    0 20px 44px -22px var(--t-shadow);
+}
+
+.metallic-gift-card::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -30%;
+  width: 75%;
+  height: 180%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    transparent
+  );
+  transform: rotate(22deg);
+  pointer-events: none;
+}
+
+.arch-frame {
+  border-radius: 9999px 9999px 28px 28px;
+}
+
+.hairline-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--t-accent) 50%,
+    transparent 100%
+  );
+  opacity: 0.45;
+}
+
+@keyframes foilShine {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+.foil-text {
+  background: linear-gradient(
+    110deg,
+    var(--t-accent) 0%,
+    var(--t-accent-dark) 22%,
+    #fff6dc 36%,
+    var(--t-accent-dark) 50%,
+    var(--t-accent) 72%,
+    #fff1cb 88%,
+    var(--t-accent) 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilShine 9s linear infinite;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4));
+}
+
+[data-theme="ivory"] .foil-text {
+  background: linear-gradient(
+    110deg,
+    #184F30 0%,
+    #2D7A4E 24%,
+    #C59512 46%,
+    #E4BB34 56%,
+    #1A5634 78%,
+    #9E760D 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.88));
+}
+
+.silk-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+@keyframes slowOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-orbit-slow {
+  animation: slowOrbitSpin 55s linear infinite;
+}
+
+@keyframes floatHeartUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.6);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--hx, 8px), -54px, 0) scale(1.15);
+  }
+}
+
+.animate-heart-rise {
+  animation: floatHeartUp 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translateY(-10vh) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  15% { opacity: 0.5; }
+  85% { opacity: 0.4; }
+  100% {
+    transform: translateY(105vh) translateX(48px) rotate(240deg);
+    opacity: 0;
+  }
+}
+
+@keyframes eqBar {
+  0%, 100% { height: 30%; }
+  50% { height: 100%; }
+}
+
+@keyframes gentleFloatCue {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+.animate-petal {
+  animation: petalDrift linear infinite;
+}
+
+.animate-scroll-cue {
+  animation: gentleFloatCue 2.4s ease-in-out infinite;
+}
+
+/* =====================================================
+   0. PURE 60FPS GPU 3D PAGE PEEL (Zero Reflow, Zero Overlap)
+      Top sheet clips cleanly along an 8% slanted fold line while
+      the pre-rasterized 3D paper cylinder + cast shadows glide via
+      GPU translate3d in exact 1:1 lockstep (160% travel).
+   ===================================================== */
+@keyframes peelClipNext {
+  0% {
+    -webkit-clip-path: polygon(0% 0%, 122% 0%, 114% 100%, 0% 100%);
+    clip-path: polygon(0% 0%, 122% 0%, 114% 100%, 0% 100%);
+  }
+  100% {
+    -webkit-clip-path: polygon(0% 0%, -38% 0%, -46% 100%, 0% 100%);
+    clip-path: polygon(0% 0%, -38% 0%, -46% 100%, 0% 100%);
+  }
+}
+
+@keyframes peelClipPrev {
+  0% {
+    -webkit-clip-path: polygon(0% 0%, -38% 0%, -46% 100%, 0% 100%);
+    clip-path: polygon(0% 0%, -38% 0%, -46% 100%, 0% 100%);
+  }
+  100% {
+    -webkit-clip-path: polygon(0% 0%, 122% 0%, 114% 100%, 0% 100%);
+    clip-path: polygon(0% 0%, 122% 0%, 114% 100%, 0% 100%);
+  }
+}
+
+@keyframes peelRollNext {
+  0% {
+    transform: translate3d(114%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-46%, 0, 0);
+  }
+}
+
+@keyframes peelRollPrev {
+  0% {
+    transform: translate3d(-46%, 0, 0);
+  }
+  100% {
+    transform: translate3d(114%, 0, 0);
+  }
+}
+
+@keyframes peelShadeNext {
+  0% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes peelShadePrev {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.24;
+  }
+}
+
+/* Isolate each page sheet in strict 2D paint containment so mobile GPUs never z-fight or bleed */
+.peel-sheet-layer {
+  isolation: isolate;
+  contain: paint;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Disable backdrop-filter during active clip-path animation so iOS/Android never escape clipping */
+.peel-busy .editorial-sheet,
+.peel-busy .pearl-glass,
+.peel-busy .pearl-pill,
+.peel-busy .editorial-btn-ghost {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: var(--t-glass-strong) !important;
+}
+
+.peel-top-next {
+  will-change: clip-path;
+  animation: peelClipNext 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+}
+
+.peel-top-prev {
+  will-change: clip-path;
+  animation: peelClipPrev 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+}
+
+.peel-under-shade-next,
+.peel-under-shade-prev {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background-color: #000000;
+  will-change: opacity;
+}
+
+.peel-under-shade-next {
+  animation: peelShadeNext 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+}
+
+.peel-under-shade-prev {
+  animation: peelShadePrev 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+}
+
+/* Single GPU-composited container moving at locked 60-120fps via translate3d */
+.peel-roll-mover {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.peel-roll-next {
+  animation: peelRollNext 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+}
+
+.peel-roll-prev {
+  animation: peelRollPrev 1.08s cubic-bezier(0.25, 0.85, 0.32, 1) both;
+}
+
+/* Soft ambient crease shadow cast leftward onto the page being peeled */
+.peel-shadow-left {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: -14%;
+  width: 22.2%;
+  -webkit-clip-path: polygon(36% 0%, 100% 0%, 64% 100%, 0% 100%);
+  clip-path: polygon(36% 0%, 100% 0%, 64% 100%, 0% 100%);
+  background: linear-gradient(
+    95deg,
+    rgba(0, 0, 0, 0) 15%,
+    rgba(0, 0, 0, 0.22) 68%,
+    rgba(0, 0, 0, 0.5) 100%
+  );
+}
+
+/* Deep cast shadow projected rightward by the rolled paper cylinder onto the page underneath */
+.peel-shadow-right {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 22%;
+  width: 24%;
+  -webkit-clip-path: polygon(33.33% 0%, 100% 0%, 66.67% 100%, 0% 100%);
+  clip-path: polygon(33.33% 0%, 100% 0%, 66.67% 100%, 0% 100%);
+  background: linear-gradient(
+    95deg,
+    rgba(0, 0, 0, 0.54) 0%,
+    rgba(0, 0, 0, 0.22) 48%,
+    rgba(0, 0, 0, 0) 92%
+  );
+}
+
+[data-theme="ivory"] .peel-shadow-left {
+  background: linear-gradient(
+    95deg,
+    rgba(19, 38, 27, 0) 18%,
+    rgba(19, 38, 27, 0.1) 70%,
+    rgba(19, 38, 27, 0.26) 100%
+  );
+}
+
+[data-theme="ivory"] .peel-shadow-right {
+  background: linear-gradient(
+    95deg,
+    rgba(19, 38, 27, 0.28) 0%,
+    rgba(19, 38, 27, 0.11) 48%,
+    rgba(19, 38, 27, 0) 92%
+  );
+}
+
+/* 100% Solid Opaque 3D Cylindrical Gilt-Ivory Cardstock Backside */
+.peel-cylinder {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: -0.3%;
+  width: 30.6%;
+  -webkit-clip-path: polygon(26.14% 0%, 100% 0%, 73.86% 100%, 0% 100%);
+  clip-path: polygon(26.14% 0%, 100% 0%, 73.86% 100%, 0% 100%);
+  background: linear-gradient(
+    95deg,
+    #e4c585 0%,
+    #cbbda6 8%,
+    #e9e0cf 22%,
+    #f9f4ea 38%,
+    #fffdf9 50%,
+    #f3ebdc 64%,
+    #ddd0ba 78%,
+    #baa98f 91%,
+    #8f7e66 100%
+  );
+}
+
+[data-theme="ivory"] .peel-cylinder {
+  background: linear-gradient(
+    95deg,
+    #e5bf3c 0%,
+    #cdd6be 7%,
+    #eef3e3 22%,
+    #fcfaf0 38%,
+    #ffffff 50%,
+    #faf5df 64%,
+    #e6ebd8 79%,
+    #c3ccb2 91%,
+    #98a386 100%
+  );
+}
+
+/* Page frame (double gold stationery lines) that travels cleanly with each opaque page */
+.page-frame-outer,
+.page-frame-inner,
+.page-diamond {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.page-frame-outer {
+  inset: 10px;
+  border: 1px solid var(--t-border);
+  border-radius: 18px;
+}
+
+.page-frame-inner {
+  inset: 15px;
+  border: 1px solid rgba(214, 177, 115, 0.14);
+  border-radius: 14px;
+}
+
+.page-diamond {
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--t-accent-dark), var(--t-accent));
+  box-shadow: 0 0 10px var(--t-glow-b);
+}
+
+.page-diamond-top {
+  top: 6px;
+}
+
+.page-diamond-bottom {
+  bottom: 6px;
+}
+
+/* Freeze ONLY inner child entrance animations during page turns — NEVER cancel the outer stage peel! */
+.layer-static .scroll-reveal,
+.layer-static .scroll-stagger,
+.layer-static .scroll-stagger-right,
+.layer-static .ink-seq-1,
+.layer-static .ink-seq-2,
+.layer-static .ink-seq-3,
+.layer-static .ink-seq-4 {
+  animation: none !important;
+}
+
+@keyframes stageCoverBloom {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.stage-cover-bloom {
+  animation: stageCoverBloom 0.45s ease-out both;
+}
+
+/* =====================================================
+   1. REALISTIC 3D PHYSICAL PAPER-CURL TURN (Like Video!)
+   ===================================================== */
+.stage-perspective {
+  perspective: 2000px;
+}
+
+/* Luminous Page-Arrival Shimmer Sweep */
+@keyframes shimmerBurstWave {
+  0% {
+    opacity: 0;
+    transform: translate3d(-45%, 0, 0) skewX(-18deg);
+  }
+  30% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(145%, 0, 0) skewX(-18deg);
+  }
+}
+
+.page-arrival-sheen {
+  animation: shimmerBurstWave 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* =====================================================
+   2-5. Additional Selectable Luxury Transitions
+   ===================================================== */
+@keyframes stageDepthInNext {
+  0% { opacity: 0; transform: translate3d(0, 44px, 0) scale(0.97); filter: blur(7px); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+}
+@keyframes stageDepthOutNext {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+  100% { opacity: 0; transform: translate3d(0, -40px, 0) scale(0.955); filter: blur(7px); }
+}
+@keyframes stageDepthInPrev {
+  0% { opacity: 0; transform: translate3d(0, -44px, 0) scale(0.97); filter: blur(7px); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+}
+@keyframes stageDepthOutPrev {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+  100% { opacity: 0; transform: translate3d(0, 40px, 0) scale(0.955); filter: blur(7px); }
+}
+
+@keyframes stageSlideInNext {
+  0% { opacity: 0; transform: translate3d(0, 85%, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes stageSlideOutNext {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, -28%, 0) scale(0.96); }
+}
+@keyframes stageSlideInPrev {
+  0% { opacity: 0; transform: translate3d(0, -85%, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes stageSlideOutPrev {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 28%, 0) scale(0.96); }
+}
+
+@keyframes stageFadeIn {
+  0% { opacity: 0; transform: scale(1.03); filter: blur(6px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+}
+@keyframes stageFadeOut {
+  0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+  100% { opacity: 0; transform: scale(0.96); filter: blur(6px); }
+}
+
+@keyframes stageCurtainInNext {
+  0% { opacity: 0; transform: translate3d(0, 52px, 0); clip-path: inset(12% 0 0 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
+}
+@keyframes stageCurtainOutNext {
+  0% { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; transform: translate3d(0, -35px, 0); clip-path: inset(0 0 18% 0); }
+}
+@keyframes stageCurtainInPrev {
+  0% { opacity: 0; transform: translate3d(0, -52px, 0); clip-path: inset(0 0 12% 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
+}
+@keyframes stageCurtainOutPrev {
+  0% { opacity: 1; transform: translate3d(0, 0, 0); clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; transform: translate3d(0, 35px, 0); clip-path: inset(18% 0 0 0); }
+}
+
+.stage-depth-in-next { animation: stageDepthInNext 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-depth-out-next { animation: stageDepthOutNext 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-depth-in-prev { animation: stageDepthInPrev 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-depth-out-prev { animation: stageDepthOutPrev 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.stage-slide-in-next { animation: stageSlideInNext 0.78s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-slide-out-next { animation: stageSlideOutNext 0.78s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-slide-in-prev { animation: stageSlideInPrev 0.78s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-slide-out-prev { animation: stageSlideOutPrev 0.78s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.stage-fade-in { animation: stageFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-fade-out { animation: stageFadeOut 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.stage-curtain-in-next { animation: stageCurtainInNext 0.84s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-curtain-out-next { animation: stageCurtainOutNext 0.74s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-curtain-in-prev { animation: stageCurtainInPrev 0.84s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stage-curtain-out-prev { animation: stageCurtainOutPrev 0.74s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Unified Editorial Entrance (used cleanly on initial Cover opening, pure GPU) */
+@keyframes inkEmerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.scroll-reveal {
+  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+.scroll-stagger {
+  animation: inkEmerge 0.78s cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+}
+.scroll-stagger-right {
+  animation: inkEmerge 0.78s cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+.ink-seq-1 {
+  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+}
+.ink-seq-2 {
+  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+.ink-seq-3 {
+  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+.ink-seq-4 {
+  animation: inkEmerge 0.75s cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peel-top-next,
+  .peel-top-prev,
+  .peel-under-shade-next,
+  .peel-under-shade-prev,
+  .peel-roll-next,
+  .peel-roll-prev,
+  .foil-text,
+  .stage-cover-bloom,
+  .stage-depth-in-next,
+  .stage-depth-out-next,
+  .stage-depth-in-prev,
+  .stage-depth-out-prev,
+  .stage-slide-in-next,
+  .stage-slide-out-next,
+  .stage-slide-in-prev,
+  .stage-slide-out-prev,
+  .stage-fade-in,
+  .stage-fade-out,
+  .stage-curtain-in-next,
+  .stage-curtain-out-next,
+  .stage-curtain-in-prev,
+  .stage-curtain-out-prev,
+  .scroll-reveal,
+  .scroll-stagger,
+  .scroll-stagger-right,
+  .ink-seq-1,
+  .ink-seq-2,
+  .ink-seq-3,
+  .ink-seq-4,
+  .page-arrival-sheen,
+  .wax-ambient-glow,
+  .animate-petal,
+  .animate-scroll-cue,
+  .animate-orb-a,
+  .animate-orb-b {
+    animation: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--t-primary-soft);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t-primary);
+}
