@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AdminPage } from './components/AdminPage';
 import { BabyProfileSection } from './components/BabyProfileSection';
@@ -285,9 +285,33 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', displayData.appearance.themeId);
-  }, [displayData.appearance.themeId]);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const themeId = displayData.appearance.themeId;
+    const isLightSurface = isAdminPage || isCatalogPage || themeId === 'ivory';
+    const scheme = isLightSurface ? 'only light' : 'only dark';
+    const pageKind = isAdminPage ? 'admin' : isCatalogPage ? 'catalog' : 'invitation';
+    const themeBgColor = isAdminPage
+      ? '#F8FAFC'
+      : isCatalogPage
+        ? '#FAF7F2'
+        : THEME_PRESETS[themeId]?.swatches.bg || '#1C1116';
+
+    root.setAttribute('data-theme', themeId);
+    root.setAttribute('data-surface', isLightSurface ? 'light' : 'dark');
+    root.setAttribute('data-page', pageKind);
+    root.style.colorScheme = scheme;
+
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (colorSchemeMeta) {
+      colorSchemeMeta.setAttribute('content', scheme);
+    }
+
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', themeBgColor);
+    }
+  }, [displayData.appearance.themeId, isAdminPage, isCatalogPage]);
 
   // Preload & pre-decode portrait and gallery photos in background so entering Gallery is instant with zero lag
   useEffect(() => {

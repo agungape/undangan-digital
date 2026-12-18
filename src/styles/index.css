@@ -256,8 +256,31 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: only light;
+    forced-color-adjust: none;
     background-color: var(--t-bg);
     color: var(--t-ink);
+  }
+
+  html[data-surface="dark"] {
+    color-scheme: only dark;
+  }
+
+  html[data-surface="light"] {
+    color-scheme: only light;
+  }
+
+  html[data-page="admin"] {
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  html[data-page="catalog"] {
+    background-color: #FAF7F2;
+    color: #1E293B;
   }
 
   body {
@@ -265,6 +288,71 @@
     overscroll-behavior: none;
     background-color: var(--t-bg);
     color: var(--t-ink);
+    forced-color-adjust: none;
+  }
+
+  html[data-page="admin"] body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  html[data-page="catalog"] body {
+    background-color: #FAF7F2;
+    color: #1E293B;
+  }
+
+  svg,
+  img,
+  canvas {
+    forced-color-adjust: none;
+  }
+
+  a[x-apple-data-detectors] {
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: inherit !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+  textarea {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  html[data-surface="dark"][data-page="invitation"] input:-webkit-autofill,
+  html[data-surface="dark"][data-page="invitation"] input:-webkit-autofill:hover,
+  html[data-surface="dark"][data-page="invitation"] input:-webkit-autofill:focus,
+  html[data-surface="dark"][data-page="invitation"] textarea:-webkit-autofill,
+  html[data-surface="dark"][data-page="invitation"] select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--t-surface) inset !important;
+    -webkit-text-fill-color: var(--t-ink) !important;
+    caret-color: var(--t-ink);
+    transition: background-color 50000s ease-in-out 0s;
+  }
+
+  html[data-theme="ivory"][data-page="invitation"] input:-webkit-autofill,
+  html[data-theme="ivory"][data-page="invitation"] input:-webkit-autofill:hover,
+  html[data-theme="ivory"][data-page="invitation"] input:-webkit-autofill:focus,
+  html[data-theme="ivory"][data-page="invitation"] textarea:-webkit-autofill,
+  html[data-theme="ivory"][data-page="invitation"] select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: var(--t-ink) !important;
+    caret-color: var(--t-ink);
+    transition: background-color 50000s ease-in-out 0s;
+  }
+
+  html[data-page="admin"] input:-webkit-autofill,
+  html[data-page="admin"] input:-webkit-autofill:hover,
+  html[data-page="admin"] input:-webkit-autofill:focus,
+  html[data-page="admin"] textarea:-webkit-autofill,
+  html[data-page="admin"] select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: #0F172A !important;
+    caret-color: #0F172A;
+    transition: background-color 50000s ease-in-out 0s;
   }
 }
 
@@ -567,7 +655,9 @@
   );
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
+  forced-color-adjust: none;
 }
 
 [data-theme="ivory"] .foil-text {
@@ -580,7 +670,9 @@
   );
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
+  forced-color-adjust: none;
 }
 
 .silk-grain {
