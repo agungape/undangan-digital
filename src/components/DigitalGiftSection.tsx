@@ -174,8 +174,8 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
           وَالسَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
         </p>
         <p className="text-xs sm:text-sm font-medium text-t-ink-soft max-w-md mx-auto leading-relaxed">
-          Atas kehadiran serta doa restu Bapak/Ibu/Saudara/i, kami sekeluarga mengucapkan terima
-          kasih yang sebesar-besarnya.
+          Atas kehadiran serta doa keberkahan Bapak/Ibu/Saudara/i untuk buah hati kami, kami
+          sekeluarga mengucapkan terima kasih yang sebesar-besarnya.
         </p>
         <div className="font-serif text-lg sm:text-2xl font-semibold text-t-ink leading-tight space-y-0.5">
           <p>Bapak {data.parents.fatherName}</p>

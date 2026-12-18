@@ -735,7 +735,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     {
       key: 'showRsvp',
       title: 'Formulir RSVP & Dinding Ucapan',
-      desc: 'Tamu dapat mengonfirmasi kehadiran dan menuliskan doa restu.',
+      desc: 'Tamu dapat mengonfirmasi kehadiran dan menuliskan ucapan serta doa untuk buah hati.',
     },
     {
       key: 'enableOrnaments',

@@ -163,7 +163,7 @@ Tempat   : [LOKASI_ACARA]
 Detail undangan lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:
 [LINK_UNDANGAN]
 
-Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta turut mendoakan keberkahan untuk buah hati kami.
 
 Wassalamu'alaikum Warahmatullahi Wabarakatuh.
 Hormat kami,
