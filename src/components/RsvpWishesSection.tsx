@@ -3,12 +3,17 @@ import confetti from 'canvas-confetti';
 import { Minus, Plus, Send, Users } from 'lucide-react';
 import { RsvpWish } from '../types/invitation';
 
+export interface WishSubmitResult {
+  savedTo: 'server' | 'preview' | 'local';
+  error?: string;
+}
+
 interface RsvpWishesSectionProps {
   babyNickname: string;
   initialGuestName: string;
   confettiColors: string[];
   wishes: RsvpWish[];
-  onSubmitWish: (wish: RsvpWish) => void;
+  onSubmitWish: (wish: RsvpWish) => Promise<WishSubmitResult> | WishSubmitResult | void;
 }
 
 const QUICK_DOA_PRESETS = [
@@ -28,7 +33,11 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
   const [attendance, setAttendance] = useState<'hadir' | 'ragu' | 'tidak_hadir'>('hadir');
   const [guestCount, setGuestCount] = useState(2);
   const [message, setMessage] = useState('');
-  const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitFeedback, setSubmitFeedback] = useState<{
+    text: string;
+    isError: boolean;
+  } | null>(null);
 
   const [mobileTab, setMobileTab] = useState<'form' | 'wall'>('form');
   const [filterStatus, setFilterStatus] = useState<'all' | 'hadir' | 'ragu'>('all');
@@ -39,10 +48,11 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
     }
   }, [initialGuestName]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !message.trim()) return;
+    if (!name.trim() || !message.trim() || isSubmitting) return;
 
+    setIsSubmitting(true);
     const newWish: RsvpWish = {
       id: `w-${Date.now()}`,
       name: name.trim(),
@@ -53,23 +63,52 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
       createdAt: new Date().toISOString(),
     };
 
-    onSubmitWish(newWish);
-    setMessage('');
-    setSubmittedNotice(true);
-    setMobileTab('wall');
-
     try {
-      confetti({
-        particleCount: 40,
-        spread: 60,
-        origin: { y: 0.7 },
-        colors: confettiColors,
-      });
-    } catch {
-      // Ignore confetti errors
+      const result = await onSubmitWish(newWish);
+      setMessage('');
+      setMobileTab('wall');
+
+      if (result && typeof result === 'object' && 'savedTo' in result) {
+        if (result.savedTo === 'server') {
+          setSubmitFeedback({
+            text: 'Alhamdulillah, ucapan & RSVP Anda telah tersimpan ke database server.',
+            isError: false,
+          });
+        } else if (result.savedTo === 'preview') {
+          setSubmitFeedback({
+            text: 'Pratinjau ucapan berhasil ditampilkan (mode preview tema tidak menulis ke database).',
+            isError: false,
+          });
+        } else {
+          setSubmitFeedback({
+            text: result.error
+              ? `Ucapan tampil lokal (gagal simpan ke server: ${result.error}).`
+              : 'Ucapan tersimpan di browser ini (server database belum terhubung).',
+            isError: Boolean(result.error),
+          });
+        }
+      } else {
+        setSubmitFeedback({
+          text: 'Alhamdulillah, ucapan Anda telah tersimpan.',
+          isError: false,
+        });
+      }
+
+      try {
+        confetti({
+          particleCount: 40,
+          spread: 60,
+          origin: { y: 0.7 },
+          colors: confettiColors,
+        });
+      } catch {
+        // Ignore confetti errors
+      }
+    } finally {
+      setIsSubmitting(false);
     }
 
-    window.setTimeout(() => setSubmittedNotice(false), 3500);
+    window.setTimeout(() => setSubmitFeedback(null), 5000);
   };
 
   const stats = useMemo(() => {
@@ -254,18 +293,19 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
 
           <button
             type="submit"
-            className="editorial-btn-primary w-full inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full font-semibold text-xs sm:text-sm cursor-pointer"
+            disabled={isSubmitting}
+            className="editorial-btn-primary w-full inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full font-semibold text-xs sm:text-sm cursor-pointer disabled:opacity-60"
           >
             <Send className="w-3.5 h-3.5" />
-            Kirim Konfirmasi &amp; Doa
+            {isSubmitting ? 'Menyimpan...' : 'Kirim Konfirmasi & Doa'}
           </button>
 
-          {submittedNotice && (
+          {submitFeedback && (
             <p
-              style={{ color: 'var(--t-status-hadir)' }}
-              className="text-[11px] font-semibold text-center"
+              style={{ color: submitFeedback.isError ? 'var(--t-status-absen)' : 'var(--t-status-hadir)' }}
+              className="text-[11px] font-semibold text-center leading-snug"
             >
-              Alhamdulillah, ucapan Anda telah tersimpan.
+              {submitFeedback.text}
             </p>
           )}
         </form>
@@ -276,6 +316,14 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
             mobileTab === 'wall' ? 'block' : 'hidden lg:block'
           } lg:col-span-7 editorial-sheet rounded-[24px] p-4 sm:p-6 flex flex-col gap-2.5 sm:gap-3`}
         >
+          {submitFeedback && (
+            <p
+              style={{ color: submitFeedback.isError ? 'var(--t-status-absen)' : 'var(--t-status-hadir)' }}
+              className="lg:hidden text-[11px] font-semibold text-center pb-1"
+            >
+              {submitFeedback.text}
+            </p>
+          )}
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-t-accent/25">
             <h3 className="font-serif text-xl sm:text-2xl font-semibold text-t-ink">
               Untaian Doa Tamu

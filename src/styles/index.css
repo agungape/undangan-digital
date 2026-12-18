@@ -1082,34 +1082,39 @@
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0, 0, 0, 0.88) 7%,
-    #000000 13%,
-    #000000 88%,
-    rgba(0, 0, 0, 0.88) 94%,
+    rgba(0, 0, 0, 0.9) 4%,
+    #000000 9%,
+    #000000 91%,
+    rgba(0, 0, 0, 0.9) 96%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0, 0, 0, 0.88) 7%,
-    #000000 13%,
-    #000000 88%,
-    rgba(0, 0, 0, 0.88) 94%,
+    rgba(0, 0, 0, 0.9) 4%,
+    #000000 9%,
+    #000000 91%,
+    rgba(0, 0, 0, 0.9) 96%,
     transparent 100%
   );
 }
 
-@media (max-width: 639px) {
+.cascade-mode section {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
   .cascade-mode section {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
   }
 }
 
 .cascade-flow-item {
   transition:
-    opacity 1.45s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 1.45s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 1.75s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.75s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--cascade-stagger, 0ms);
   will-change: opacity, transform;
 }
@@ -1120,7 +1125,7 @@
 }
 
 .cascade-flow-item[data-flow='peek-below'] {
-  opacity: 0.36;
+  opacity: 0.38;
   transform: translate3d(0, 24px, 0) scale(0.975);
 }
 
@@ -1130,14 +1135,14 @@
 }
 
 .cascade-flow-item[data-flow='peek-above'] {
-  opacity: 0.34;
-  transform: translate3d(0, -24px, 0) scale(0.97);
+  opacity: 0.58;
+  transform: translate3d(0, -16px, 0) scale(0.985);
   transition-delay: 0ms;
 }
 
 .cascade-flow-item[data-flow='above'] {
   opacity: 0;
-  transform: translate3d(0, -44px, 0) scale(0.94);
+  transform: translate3d(0, -34px, 0) scale(0.955);
   transition-delay: 0ms;
 }
 

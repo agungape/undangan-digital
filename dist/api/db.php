@@ -85,7 +85,10 @@ function getApiConfig(): array
     if (!is_file($configPath)) {
         $serverName = strtolower((string) ($_SERVER['SERVER_NAME'] ?? $_SERVER['HTTP_HOST'] ?? ''));
         $serverHost = explode(':', $serverName)[0];
-        $isLocalhost = in_array($serverHost, ['127.0.0.1', 'localhost', '::1'], true);
+        $isLocalhost =
+            in_array($serverHost, ['127.0.0.1', 'localhost', '::1'], true) ||
+            substr($serverHost, -5) === '.test' ||
+            substr($serverHost, -6) === '.local';
         $localConfigPath = dirname(__DIR__, 2) . '/config.local.php';
         if ($isLocalhost && is_file($localConfigPath)) {
             $configPath = $localConfigPath;

@@ -17,13 +17,9 @@ Options -Indexes
   # 3. Root domain langsung membuka dist/index.html
   RewriteRule ^$ dist/index.html [L]
 
-  # 4. Layani file fisik (assets, images, uploads, api/*.php) dari dalam dist/
-  RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f
-  RewriteRule ^(.+)$ dist/$1 [L]
+  # 4. Arahkan /api, /uploads, /assets, dan /images langsung ke folder dist/ (aman terlepas dari DOCUMENT_ROOT)
+  RewriteRule ^(api|uploads|assets|images)(/.*)?$ dist/$1$2 [L]
 
-  # 5. Jangan rewrite /api atau /uploads yang tidak ada ke index.html
-  RewriteRule ^(api|uploads)(/|$) - [L]
-
-  # 6. Semua route SPA (/admin, /katalog, dll.) arahkan ke dist/index.html
+  # 5. Semua route SPA (/admin, /katalog, dll.) arahkan ke dist/index.html
   RewriteRule ^ dist/index.html [L]
 </IfModule>

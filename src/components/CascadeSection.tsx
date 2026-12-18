@@ -51,11 +51,11 @@ function computeFlowState(
     return 'peek-below';
   }
 
-  // Top boundary checks (smooth exit BEFORE the block slams into the top gold border)
-  if (rect.bottom <= rootRect.top + H * 0.16) {
+  // Top boundary checks (exit begins slowly & gently, keeping text visible longer)
+  if (rect.bottom <= rootRect.top + H * 0.07) {
     return 'above';
   }
-  if (rect.top < rootRect.top + H * 0.04 && rect.bottom <= rootRect.top + H * 0.44) {
+  if (rect.top < rootRect.top - 8 && rect.bottom <= rootRect.top + H * 0.3) {
     return 'peek-above';
   }
 
@@ -134,7 +134,7 @@ export const CascadeSection: React.FC<CascadeSectionProps> = ({
     <div
       ref={setRefs}
       className={`w-full ${
-        isFirst ? 'pt-7 pb-10 sm:pt-8 sm:pb-12' : 'py-10 sm:py-14'
+        isFirst ? 'pt-9 pb-12 sm:pt-10 sm:pb-14' : 'py-12 sm:py-16'
       } min-h-[78dvh] flex flex-col justify-center`}
     >
       {children}

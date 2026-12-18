@@ -10,7 +10,7 @@ import { EventScheduleSection } from './components/EventScheduleSection';
 import { FloatingAudioControl } from './components/FloatingNavAndAudio';
 import { GallerySection } from './components/GallerySection';
 import { PreviewThemeBar } from './components/PreviewThemeBar';
-import { RsvpWishesSection } from './components/RsvpWishesSection';
+import { RsvpWishesSection, WishSubmitResult } from './components/RsvpWishesSection';
 import { ThemeCatalogPage } from './components/ThemeCatalogPage';
 import { THEME_PRESETS, ThemeId } from './data/themes';
 import { InvitationData, PageTransitionStyle, RsvpWish } from './types/invitation';
@@ -674,24 +674,32 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleAddWish = (wish: RsvpWish) => {
+  const handleAddWish = async (wish: RsvpWish): Promise<WishSubmitResult> => {
     const optimistic = [wish, ...wishes];
     setWishes(optimistic);
 
     if (isPreviewMode) {
-      return;
+      return { savedTo: 'preview' };
     }
 
     saveWishes(optimistic);
 
-    if (serverStatus === 'connected') {
-      void submitServerWish(wish).then((res) => {
-        if (res.ok && Array.isArray(res.wishes)) {
-          setWishes(res.wishes);
-          saveWishes(res.wishes);
-        }
-      });
+    const res = await submitServerWish(wish);
+    if (res.ok) {
+      if (serverStatus !== 'connected') {
+        setServerStatus('connected');
+      }
+      if (Array.isArray(res.wishes)) {
+        setWishes(res.wishes);
+        saveWishes(res.wishes);
+      }
+      return { savedTo: 'server' };
     }
+
+    return {
+      savedTo: 'local',
+      error: res.offline ? undefined : res.error || 'Gagal menyimpan ke database server.',
+    };
   };
 
   const handleDeleteWish = (id: string) => {
@@ -734,14 +742,15 @@ export const App: React.FC = () => {
 
     saveAamiinCount(optimistic);
 
-    if (serverStatus === 'connected') {
-      void incrementServerAamiin(prevCount).then((res) => {
-        if (res.ok && typeof res.aamiinCount === 'number') {
-          setAamiinCount(res.aamiinCount);
-          saveAamiinCount(res.aamiinCount);
+    void incrementServerAamiin(prevCount).then((res) => {
+      if (res.ok && typeof res.aamiinCount === 'number') {
+        if (serverStatus !== 'connected') {
+          setServerStatus('connected');
         }
-      });
-    }
+        setAamiinCount(res.aamiinCount);
+        saveAamiinCount(res.aamiinCount);
+      }
+    });
   };
 
   const navigateToAdmin = () => {
@@ -952,11 +961,11 @@ export const App: React.FC = () => {
 
         <div
           ref={role === 'in' ? activeLayerRef : undefined}
-          className={`absolute top-[22px] bottom-[22px] left-[16px] right-[16px] z-[4] overflow-x-hidden flex flex-col ${
+          className={`absolute top-[28px] bottom-[28px] left-[22px] right-[22px] sm:left-[28px] sm:right-[28px] z-[4] overflow-x-hidden flex flex-col ${
             disableTouchScroller ? 'overflow-hidden' : 'overflow-y-auto'
           }`}
         >
-          <div className="my-auto pt-8 pb-3 sm:pt-10 sm:pb-5 w-full">
+          <div className="my-auto pt-9 pb-4 sm:pt-11 sm:pb-6 w-full">
             {renderPageContent(page, role === 'out')}
           </div>
         </div>
@@ -1107,7 +1116,7 @@ export const App: React.FC = () => {
           <div
             ref={cascadeScrollRef}
             onScroll={handleCascadeScroll}
-            className="stage-content cascade-mode cascade-scroll-window absolute top-[42px] bottom-[22px] left-[17px] right-[17px] z-[4] overflow-y-auto overflow-x-hidden scroll-smooth"
+            className="stage-content cascade-mode cascade-scroll-window absolute top-[48px] bottom-[28px] left-[22px] right-[22px] sm:left-[28px] sm:right-[28px] z-[4] overflow-y-auto overflow-x-hidden scroll-smooth"
           >
             {activePages.map((page, idx) => (
               <React.Fragment key={`cascade-${page.id}`}>
