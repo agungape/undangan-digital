@@ -99,8 +99,26 @@ export function normalizeInvitationData(
     shareTemplate: {
       defaultGuestName:
         rawShare.defaultGuestName ?? DEFAULT_INVITATION_DATA.shareTemplate.defaultGuestName,
-      whatsappMessage:
-        rawShare.whatsappMessage ?? DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage,
+      guestListText:
+        typeof rawShare.guestListText === 'string'
+          ? rawShare.guestListText
+          : DEFAULT_INVITATION_DATA.shareTemplate.guestListText,
+      sessionLabel:
+        typeof rawShare.sessionLabel === 'string'
+          ? rawShare.sessionLabel
+          : DEFAULT_INVITATION_DATA.shareTemplate.sessionLabel,
+      whatsappMessage: (() => {
+        const msg = rawShare.whatsappMessage;
+        if (!msg) return DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage;
+        // Auto-upgrade unmodified legacy template so colons render aligned in WhatsApp
+        if (
+          msg.includes('Hari/Tgl : [TANGGAL_ACARA]\nPukul    : [WAKTU_ACARA]\nTempat   : [LOKASI_ACARA]') &&
+          !msg.includes('```')
+        ) {
+          return DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage;
+        }
+        return msg;
+      })(),
     },
   };
 }

@@ -151,24 +151,29 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
   },
   shareTemplate: {
     defaultGuestName: 'Tamu Undangan Tercinta',
-    whatsappMessage: `Assalamu'alaikum Warahmatullahi Wabarakatuh.
+    guestListText: 'Bapak Ahmad Fauzi & Keluarga\nIbu Ratna Sari\nSahabat Kampus & Pasangan',
+    sessionLabel: '',
+    whatsappMessage: `_Assalamu'alaikum Warahmatullahi Wabarakatuh._
 
 Yth. *[NAMA_TAMU]*
 
 Dengan penuh rasa syukur atas kelahiran buah hati tercinta kami, *[NAMA_BAYI]*, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara Tasyakuran Aqiqah yang InsyaAllah akan dilaksanakan pada:
 
+\`\`\`
 Hari/Tgl : [TANGGAL_ACARA]
 Pukul    : [WAKTU_ACARA]
 Tempat   : [LOKASI_ACARA]
+\`\`\`
 
 Detail undangan lengkap & konfirmasi kehadiran dapat diakses melalui tautan berikut:
 [LINK_UNDANGAN]
 
 Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta turut mendoakan keberkahan untuk buah hati kami.
 
-Wassalamu'alaikum Warahmatullahi Wabarakatuh.
+_Wassalamu'alaikum Warahmatullahi Wabarakatuh._
+
 Hormat kami,
-[NAMA_ORTU]`,
+*[NAMA_ORTU]*`,
   },
 };
 

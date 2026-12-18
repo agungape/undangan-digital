@@ -119,5 +119,7 @@ export interface InvitationData {
   shareTemplate: {
     defaultGuestName: string;
     whatsappMessage: string;
+    guestListText: string;
+    sessionLabel: string;
   };
 }
