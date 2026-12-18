@@ -353,12 +353,59 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    document.title = isAdminPage
-      ? `Admin Undangan — ${displayData.baby.fullName}`
+    const babyFullName = displayData.baby.fullName?.trim() || 'Buah Hati Tercinta';
+    const babyNickname = displayData.baby.nickname?.trim() || babyFullName;
+    const childLabel = /\bputra\b/i.test(displayData.baby.childOrder)
+      ? 'Putra'
+      : /\bputri\b/i.test(displayData.baby.childOrder)
+        ? 'Putri'
+        : 'Buah Hati';
+    const parentsLabel =
+      displayData.parents.fatherName && displayData.parents.motherName
+        ? ` (${childLabel} Bapak ${displayData.parents.fatherName} & Ibu ${displayData.parents.motherName})`
+        : '';
+    const scheduleLabel = displayData.event.dateDisplay ? ` pada ${displayData.event.dateDisplay}` : '';
+    const venueLabel = displayData.event.venueName ? ` di ${displayData.event.venueName}` : '';
+
+    const pageTitle = isAdminPage
+      ? `Admin Undangan — ${babyFullName}`
       : isCatalogPage
-        ? `Katalog Tema Undangan Aqiqah — ${displayData.baby.nickname}`
-        : `Undangan Aqiqah — ${displayData.baby.fullName}`;
-  }, [displayData.baby.fullName, displayData.baby.nickname, isAdminPage, isCatalogPage]);
+        ? `Katalog Tema Undangan Aqiqah — ${babyNickname}`
+        : guestName
+          ? `Undangan Tasyakuran Aqiqah ${babyFullName} — Kepada Yth. ${guestName}`
+          : `Undangan Tasyakuran Aqiqah — ${babyFullName}`;
+
+    const pageDescription = isAdminPage
+      ? `Halaman pengaturan pemilik acara undangan digital aqiqah ${babyFullName}.`
+      : isCatalogPage
+        ? `Pilihan tema undangan digital Tasyakuran Aqiqah ${babyFullName}.`
+        : `${guestName ? `Kepada Yth. ${guestName}. ` : ''}Dengan memohon rahmat & ridho Allah SWT, kami mengundang Anda pada acara ${displayData.event.title} ${babyFullName}${parentsLabel}${scheduleLabel}${venueLabel}.`;
+
+    document.title = pageTitle;
+
+    const updateMeta = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+
+    updateMeta('meta[name="description"]', pageDescription);
+    updateMeta('meta[property="og:title"]', pageTitle);
+    updateMeta('meta[property="og:description"]', pageDescription);
+    updateMeta('meta[name="twitter:title"]', pageTitle);
+    updateMeta('meta[name="twitter:description"]', pageDescription);
+  }, [
+    displayData.baby.fullName,
+    displayData.baby.nickname,
+    displayData.baby.childOrder,
+    displayData.parents.fatherName,
+    displayData.parents.motherName,
+    displayData.event.title,
+    displayData.event.dateDisplay,
+    displayData.event.venueName,
+    guestName,
+    isAdminPage,
+    isCatalogPage,
+  ]);
 
   useEffect(() => {
     ambientMusic.configure({

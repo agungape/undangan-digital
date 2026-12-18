@@ -126,7 +126,7 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
   }, [wishes, filterStatus]);
 
   return (
-    <section className="px-6 sm:px-8 w-full max-w-5xl mx-auto flex flex-col justify-center gap-4 sm:gap-6">
+    <section className="px-2 sm:px-6 w-full max-w-6xl mx-auto flex flex-col justify-center gap-4 sm:gap-6">
       {/* Clean Editorial Header + Hairline Summary */}
       <div className="scroll-reveal text-center space-y-1.5">
         <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.32em] font-semibold text-t-primary-dark">
@@ -183,7 +183,7 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
           onSubmit={handleSubmit}
           className={`${
             mobileTab === 'form' ? 'block' : 'hidden lg:block'
-          } lg:col-span-5 editorial-sheet rounded-[24px] p-5 sm:p-6 space-y-3 sm:space-y-3.5`}
+          } lg:col-span-6 w-full editorial-sheet rounded-[24px] p-3.5 sm:p-6 space-y-3 sm:space-y-3.5`}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
             <input
@@ -231,12 +231,12 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
           <div className="space-y-1.5">
             <textarea
               required
-              rows={2}
+              rows={4}
               placeholder={`Tuliskan doa terbaik untuk ${babyNickname}...`}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               style={{ backgroundColor: 'var(--t-input-bg)' }}
-              className="w-full rounded-xl border border-t-accent/35 px-3.5 py-2 text-xs sm:text-sm font-medium text-t-ink placeholder:text-t-ink-subtle focus:outline-none focus:border-t-accent transition"
+              className="w-full min-h-[108px] sm:min-h-[124px] resize-y rounded-xl border border-t-accent/35 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-t-ink placeholder:text-t-ink-subtle focus:outline-none focus:border-t-accent transition leading-relaxed"
             />
             <div className="flex flex-wrap gap-2">
               {QUICK_DOA_PRESETS.map((preset, idx) => (
@@ -275,7 +275,7 @@ export const RsvpWishesSection: React.FC<RsvpWishesSectionProps> = ({
         <div
           className={`${
             mobileTab === 'wall' ? 'block' : 'hidden lg:block'
-          } lg:col-span-7 editorial-sheet rounded-[24px] p-4 sm:p-6 flex flex-col gap-2.5 sm:gap-3`}
+          } lg:col-span-6 w-full editorial-sheet rounded-[24px] p-3.5 sm:p-6 flex flex-col gap-2.5 sm:gap-3`}
         >
           {submitFeedback && (
             <p

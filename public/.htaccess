@@ -1,5 +1,6 @@
 # Konfigurasi Apache / LiteSpeed untuk subdomain Hostinger (undang.tumbuh.life)
 Options -Indexes
+DirectoryIndex index.php index.html
 
 # Lindungi file konfigurasi database, skema SQL, dan metadata FTP deploy dari akses publik langsung
 <FilesMatch "^(config\.php|config\.example\.php|schema\.sql|\.ftp-deploy-sync-state\.json)$">
@@ -12,9 +13,9 @@ Options -Indexes
   </IfModule>
 </FilesMatch>
 
-# Pastikan index.html selalu segar saat update build baru, sementara assets/ dicache optimal
+# Pastikan index.html & index.php selalu segar saat update build baru, sementara assets/ dicache optimal
 <IfModule mod_headers.c>
-  <FilesMatch "^index\.html$">
+  <FilesMatch "^(index\.html|index\.php)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 </IfModule>
@@ -26,11 +27,14 @@ Options -Indexes
   # Jangan rewrite endpoint API atau file media uploads
   RewriteRule ^(api|uploads)(/|$) - [L]
 
+  # Arahkan permintaan eksplisit ke /index.html ke index.php agar metadata share tetap dinamis
+  RewriteRule ^index\.html$ index.php [L]
+
   # Jangan rewrite file atau direktori statis yang memang ada
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Arahkan semua route SPA (termasuk /admin) ke index.html
-  RewriteRule ^ index.html [L]
+  # Arahkan semua route SPA (termasuk /admin dan /katalog) ke index.php
+  RewriteRule ^ index.php [L]
 </IfModule>

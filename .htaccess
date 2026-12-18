@@ -14,12 +14,12 @@ Options -Indexes
   # 2. Hentikan loop jika request sudah berada di dalam dist/
   RewriteRule ^dist/ - [L]
 
-  # 3. Root domain langsung membuka dist/index.html
-  RewriteRule ^$ dist/index.html [L]
+  # 3. Root domain langsung membuka dist/index.php agar meta share & nama anak dinamis dari database
+  RewriteRule ^$ dist/index.php [L]
 
   # 4. Arahkan /api, /uploads, /assets, dan /images langsung ke folder dist/ (aman terlepas dari DOCUMENT_ROOT)
   RewriteRule ^(api|uploads|assets|images)(/.*)?$ dist/$1$2 [L]
 
-  # 5. Semua route SPA (/admin, /katalog, dll.) arahkan ke dist/index.html
-  RewriteRule ^ dist/index.html [L]
+  # 5. Semua route SPA (/admin, /katalog, dll.) arahkan ke dist/index.php
+  RewriteRule ^ dist/index.php [L]
 </IfModule>

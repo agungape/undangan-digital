@@ -38,12 +38,90 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
 
   const activeTab = giftTabs[selectedIdx] ?? giftTabs[0];
   const activeAccount = data.gift.accounts.find((a) => a.id === activeTab?.id);
+  const hasGiftSection = data.gift.enabled && giftTabs.length > 0;
+
+  const renderParentsBlock = (wrapperClassName: string) => (
+    <div className={wrapperClassName}>
+      <p>Bapak {data.parents.fatherName}</p>
+      <p className="text-sm font-normal italic text-t-accent-dark">&amp;</p>
+      <p>Ibu {data.parents.motherName}</p>
+    </div>
+  );
+
+  const renderLoveNote = () => (
+    <p className="text-[11px] font-medium text-t-ink-muted inline-flex items-center justify-center gap-1.5">
+      Dengan kasih <Heart className="w-3 h-3 text-t-primary fill-t-primary" /> untuk{' '}
+      <span className="font-semibold text-t-ink">{data.baby.nickname}</span>
+    </p>
+  );
+
+  const renderAdminFooterButton = () =>
+    data.appearance.showFooterAdminLink && onNavigateToAdmin ? (
+      <button
+        type="button"
+        onClick={onNavigateToAdmin}
+        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-t-ink-muted hover:text-t-primary-dark underline underline-offset-4 decoration-t-accent/40 transition cursor-pointer"
+      >
+        <Settings2 className="w-3 h-3" />
+        Halaman Admin Pemilik Acara
+      </button>
+    ) : null;
+
+  if (!hasGiftSection) {
+    return (
+      <section className="px-4 sm:px-8 w-full max-w-2xl mx-auto flex flex-col justify-center gap-4 sm:gap-5 text-center">
+        {/* Clean Editorial Closing Header */}
+        <div className="scroll-reveal space-y-1.5">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em] text-t-primary-dark">
+            Penutup
+          </p>
+          <h2 className="font-serif text-3xl sm:text-4xl font-semibold foil-text leading-tight">
+            Hatur Terima Kasih
+          </h2>
+        </div>
+
+        {/* Balanced Stationery Closing Card */}
+        <div className="scroll-stagger editorial-sheet rounded-[24px] sm:rounded-[28px] px-6 py-7 sm:px-10 sm:py-9 w-full space-y-4">
+          <div className="flex items-center justify-center gap-3 opacity-80" aria-hidden="true">
+            <span className="hairline-divider w-14 sm:w-20" />
+            <span className="w-2 h-2 rotate-45 bg-t-accent shrink-0" />
+            <span className="hairline-divider w-14 sm:w-20" />
+          </div>
+
+          <p className="font-arabic text-2xl sm:text-[1.75rem] font-bold text-t-accent-dark pt-0.5" dir="rtl">
+            وَالسَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
+          </p>
+
+          <p className="text-xs sm:text-sm font-medium text-t-ink-soft max-w-md mx-auto leading-relaxed">
+            Atas kehadiran serta doa keberkahan Bapak/Ibu/Saudara/i untuk buah hati kami, kami
+            sekeluarga mengucapkan terima kasih yang sebesar-besarnya.
+          </p>
+
+          <div className="hairline-divider max-w-[160px] mx-auto" />
+
+          <div className="space-y-1.5 pt-0.5">
+            <p className="text-[10px] uppercase tracking-[0.26em] font-semibold text-t-accent-dark">
+              Kami Yang Berbahagia
+            </p>
+            {renderParentsBlock(
+              'font-serif text-xl sm:text-2xl font-semibold text-t-ink leading-snug space-y-0.5'
+            )}
+          </div>
+
+          <div className="pt-1">{renderLoveNote()}</div>
+        </div>
+
+        {data.appearance.showFooterAdminLink && onNavigateToAdmin && (
+          <div className="pt-1 flex justify-center">{renderAdminFooterButton()}</div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="px-6 sm:px-8 w-full max-w-xl mx-auto flex flex-col justify-center gap-4 sm:gap-6 text-center">
-      {/* Clean Editorial Gift Switcher (when enabled) */}
-      {data.gift.enabled && giftTabs.length > 0 && (
-        <div className="scroll-reveal space-y-4">
+      {/* Clean Editorial Gift Switcher */}
+      <div className="scroll-reveal space-y-4">
           <div className="space-y-1">
             <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em] text-t-primary-dark">
               Tanda Kasih
@@ -165,7 +243,6 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
             </div>
           )}
         </div>
-      )}
 
       {/* Open Editorial Closing Blessing (Directly on Warm Golden Horizon — No Heavy Second Card!) */}
       <div className="scroll-stagger space-y-2.5 pt-1">
@@ -177,26 +254,12 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
           Atas kehadiran serta doa keberkahan Bapak/Ibu/Saudara/i untuk buah hati kami, kami
           sekeluarga mengucapkan terima kasih yang sebesar-besarnya.
         </p>
-        <div className="font-serif text-lg sm:text-2xl font-semibold text-t-ink leading-tight space-y-0.5">
-          <p>Bapak {data.parents.fatherName}</p>
-          <p className="text-sm font-normal italic text-t-accent-dark">&amp;</p>
-          <p>Ibu {data.parents.motherName}</p>
-        </div>
+        {renderParentsBlock(
+          'font-serif text-lg sm:text-2xl font-semibold text-t-ink leading-tight space-y-0.5'
+        )}
         <div className="pt-2 flex flex-col items-center gap-2">
-          <p className="text-[11px] font-medium text-t-ink-muted inline-flex items-center gap-1">
-            Dengan kasih <Heart className="w-3 h-3 text-t-primary fill-t-primary" /> untuk{' '}
-            {data.baby.nickname}
-          </p>
-          {data.appearance.showFooterAdminLink && onNavigateToAdmin && (
-            <button
-              type="button"
-              onClick={onNavigateToAdmin}
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-t-ink-muted hover:text-t-primary-dark underline underline-offset-4 decoration-t-accent/40 transition cursor-pointer"
-            >
-              <Settings2 className="w-3 h-3" />
-              Halaman Admin Pemilik Acara
-            </button>
-          )}
+          {renderLoveNote()}
+          {renderAdminFooterButton()}
         </div>
       </div>
     </section>
