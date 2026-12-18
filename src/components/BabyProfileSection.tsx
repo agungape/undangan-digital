@@ -74,9 +74,9 @@ export const BabyProfileSection: React.FC<BabyProfileSectionProps> = ({ data, gu
               <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] font-medium text-t-accent-dark">
                 Buah Hati Tercinta dari
               </p>
-              <div className="font-serif text-[15px] sm:text-base font-semibold text-t-ink leading-snug space-y-0.5">
+              <div className="font-serif text-[17px] sm:text-lg font-semibold text-t-ink leading-snug space-y-0.5">
                 <p>Bapak {data.parents.fatherName}</p>
-                <p className="text-xs font-normal italic text-t-accent-dark">&amp;</p>
+                <p className="text-xs sm:text-sm font-normal italic text-t-accent-dark">&amp;</p>
                 <p>Ibu {data.parents.motherName}</p>
               </div>
             </div>
@@ -124,7 +124,7 @@ export const BabyProfileSection: React.FC<BabyProfileSectionProps> = ({ data, gu
       </div>
 
       {/* Whisper-Subtle Swipe Indicator */}
-      <div className="pt-3 sm:pt-5 mt-1 flex flex-col items-center gap-1 text-t-ink-subtle animate-scroll-cue">
+      <div className="pt-5 sm:pt-7 mt-1.5 sm:mt-2 flex flex-col items-center gap-1 text-t-ink-subtle animate-scroll-cue">
         <span className="text-[9px] uppercase tracking-[0.32em] font-medium">
           Geser untuk melanjutkan
         </span>
