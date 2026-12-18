@@ -113,8 +113,17 @@ export function normalizeInvitationData(
         const legacyPlainBlock =
           'Hari/Tgl : [TANGGAL_ACARA]\nPukul    : [WAKTU_ACARA]\nTempat   : [LOKASI_ACARA]';
         const legacyMonoBlock = `\`\`\`\n${legacyPlainBlock}\n\`\`\``;
-        // Auto-upgrade untouched system default templates to unified uniform-font format
-        if (msg.includes(legacyMonoBlock) || msg.includes(legacyPlainBlock)) {
+        const legacyUnicodeBulletBlock =
+          '▪ *Hari / Tanggal :* [TANGGAL_ACARA]\n▪ *Pukul / Waktu :* [WAKTU_ACARA]\n▪ *Lokasi Acara :* [LOKASI_ACARA]';
+        const legacyBrokenQuestionBlock =
+          '? *Hari / Tanggal :* [TANGGAL_ACARA]\n? *Pukul / Waktu :* [WAKTU_ACARA]\n? *Lokasi Acara :* [LOKASI_ACARA]';
+        // Auto-upgrade untouched system default templates to clean native WhatsApp bullet format
+        if (
+          msg.includes(legacyMonoBlock) ||
+          msg.includes(legacyPlainBlock) ||
+          msg.includes(legacyUnicodeBulletBlock) ||
+          msg.includes(legacyBrokenQuestionBlock)
+        ) {
           return DEFAULT_INVITATION_DATA.shareTemplate.whatsappMessage;
         }
         return msg;
