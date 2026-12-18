@@ -15,7 +15,7 @@ export const BabyProfileSection: React.FC<BabyProfileSectionProps> = ({ data, gu
   const selectedMeaning = data.baby.nameMeanings[selectedWordIndex] ?? data.baby.nameMeanings[0];
 
   return (
-    <section className="px-6 sm:px-8 w-full max-w-4xl mx-auto flex flex-col justify-center gap-4 sm:gap-7">
+    <section className="px-6 sm:px-8 w-full max-w-4xl mx-auto flex flex-col justify-center gap-3 sm:gap-5">
       {/* Serene Islamic Opening */}
       <div className="scroll-reveal text-center max-w-2xl mx-auto space-y-2">
         <p className="font-arabic text-xl sm:text-3xl font-bold text-t-accent-dark" dir="rtl">
@@ -35,7 +35,7 @@ export const BabyProfileSection: React.FC<BabyProfileSectionProps> = ({ data, gu
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-12 items-center">
         {/* Clean Arch Portrait with Single Offset Gold Hairline */}
         <div className="scroll-stagger md:col-span-5 flex flex-col items-center">
-          <div className="relative w-32 sm:w-48 md:w-56">
+          <div className="relative w-28 sm:w-44 md:w-52">
             <div
               className="absolute -inset-2.5 arch-frame border border-t-accent/40 pointer-events-none"
               aria-hidden="true"
@@ -68,15 +68,15 @@ export const BabyProfileSection: React.FC<BabyProfileSectionProps> = ({ data, gu
               {data.baby.fullName}
             </h2>
 
-            {/* Refined, Larger Editorial Parents Introduction */}
-            <div className="ink-seq-4 pt-2 sm:pt-2.5 space-y-1">
-              <div className="w-16 h-px bg-t-accent/45 mx-auto md:mx-0 mb-2" aria-hidden="true" />
-              <p className="text-xs sm:text-sm uppercase tracking-[0.18em] font-semibold text-t-accent-dark">
+            {/* Refined Subtle Parents Introduction */}
+            <div className="ink-seq-4 pt-1.5 sm:pt-2 space-y-1">
+              <div className="w-12 h-px bg-t-accent/40 mx-auto md:mx-0 mb-1.5" aria-hidden="true" />
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] font-medium text-t-accent-dark">
                 Buah Hati Tercinta dari
               </p>
-              <div className="font-serif text-lg sm:text-xl font-bold text-t-ink leading-tight space-y-0.5">
+              <div className="font-serif text-[15px] sm:text-base font-semibold text-t-ink leading-snug space-y-0.5">
                 <p>Bapak {data.parents.fatherName}</p>
-                <p className="text-sm font-normal italic text-t-accent-dark">&amp;</p>
+                <p className="text-xs font-normal italic text-t-accent-dark">&amp;</p>
                 <p>Ibu {data.parents.motherName}</p>
               </div>
             </div>
@@ -124,7 +124,7 @@ export const BabyProfileSection: React.FC<BabyProfileSectionProps> = ({ data, gu
       </div>
 
       {/* Whisper-Subtle Swipe Indicator */}
-      <div className="pt-8 sm:pt-12 mt-2 sm:mt-4 flex flex-col items-center gap-1.5 text-t-ink-subtle animate-scroll-cue">
+      <div className="pt-3 sm:pt-5 mt-1 flex flex-col items-center gap-1 text-t-ink-subtle animate-scroll-cue">
         <span className="text-[9px] uppercase tracking-[0.32em] font-medium">
           Geser untuk melanjutkan
         </span>

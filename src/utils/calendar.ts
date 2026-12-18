@@ -27,10 +27,17 @@ function getEventDateRange(data: InvitationData): { start: Date; end: Date } {
   return { start, end };
 }
 
+function formatEventLocation(data: InvitationData): string {
+  return [data.event.venueName, data.event.address, data.event.city]
+    .map((part) => part.trim().replace(/,+\s*$/, ''))
+    .filter(Boolean)
+    .join(', ');
+}
+
 export function buildGoogleCalendarUrl(data: InvitationData): string {
   const { start, end } = getEventDateRange(data);
   const title = `${data.event.title} ${data.baby.fullName}`;
-  const location = `${data.event.venueName}, ${data.event.address}, ${data.event.city}`;
+  const location = formatEventLocation(data);
   const details = [
     data.event.subtitle,
     `Putri tercinta dari Bapak ${data.parents.fatherName} & Ibu ${data.parents.motherName}.`,
@@ -53,7 +60,7 @@ export function buildGoogleCalendarUrl(data: InvitationData): string {
 export function downloadIcsFile(data: InvitationData): void {
   const { start, end } = getEventDateRange(data);
   const title = `${data.event.title} ${data.baby.fullName}`;
-  const location = `${data.event.venueName}, ${data.event.address}, ${data.event.city}`;
+  const location = formatEventLocation(data);
   const description = `${data.event.subtitle} — Putri tercinta Bapak ${data.parents.fatherName} & Ibu ${data.parents.motherName}`;
 
   const escapeText = (val: string) =>

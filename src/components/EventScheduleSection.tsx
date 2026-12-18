@@ -14,8 +14,16 @@ export const EventScheduleSection: React.FC<EventScheduleSectionProps> = ({ data
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [activeTab, setActiveTab] = useState<EventViewTab>('info');
 
+  const formattedAddress = [data.event.address, data.event.city]
+    .map((part) => part.trim().replace(/,+\s*$/, ''))
+    .filter(Boolean)
+    .join(', ');
+
   const handleCopyAddress = async () => {
-    const full = `${data.event.venueName}, ${data.event.address}, ${data.event.city}`;
+    const full = [data.event.venueName, data.event.address, data.event.city]
+      .map((part) => part.trim().replace(/,+\s*$/, ''))
+      .filter(Boolean)
+      .join(', ');
     try {
       await navigator.clipboard.writeText(full);
       setCopiedAddress(true);
@@ -111,9 +119,7 @@ export const EventScheduleSection: React.FC<EventScheduleSectionProps> = ({ data
               </h3>
               <p className="text-xs sm:text-sm font-medium text-t-ink-soft max-w-md mx-auto flex items-start justify-center gap-1.5 leading-relaxed">
                 <MapPin className="w-3.5 h-3.5 text-t-accent-dark shrink-0 mt-0.5" />
-                <span>
-                  {data.event.address}, {data.event.city}
-                </span>
+                <span>{formattedAddress}</span>
               </p>
               {data.event.dressCode && (
                 <p className="pt-1 text-[11px] font-medium text-t-ink-muted inline-flex items-center justify-center gap-1.5">
