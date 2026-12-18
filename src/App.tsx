@@ -858,6 +858,7 @@ export const App: React.FC = () => {
             babyNickname={displayData.baby.nickname}
             items={displayData.gallery}
             isExiting={isExitingLayer}
+            cascadeMode={isScrollCascade}
           />
         );
       case 'rsvp':
@@ -951,11 +952,11 @@ export const App: React.FC = () => {
 
         <div
           ref={role === 'in' ? activeLayerRef : undefined}
-          className={`absolute inset-0 z-[4] overflow-x-hidden flex flex-col ${
+          className={`absolute top-[22px] bottom-[22px] left-[16px] right-[16px] z-[4] overflow-x-hidden flex flex-col ${
             disableTouchScroller ? 'overflow-hidden' : 'overflow-y-auto'
           }`}
         >
-          <div className="my-auto pt-13 pb-4 sm:pt-15 sm:pb-7 w-full">
+          <div className="my-auto pt-8 pb-3 sm:pt-10 sm:pb-5 w-full">
             {renderPageContent(page, role === 'out')}
           </div>
         </div>
@@ -1106,7 +1107,7 @@ export const App: React.FC = () => {
           <div
             ref={cascadeScrollRef}
             onScroll={handleCascadeScroll}
-            className="stage-content cascade-mode relative z-[4] h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth"
+            className="stage-content cascade-mode cascade-scroll-window absolute top-[42px] bottom-[22px] left-[17px] right-[17px] z-[4] overflow-y-auto overflow-x-hidden scroll-smooth"
           >
             {activePages.map((page, idx) => (
               <React.Fragment key={`cascade-${page.id}`}>

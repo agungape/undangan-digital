@@ -899,7 +899,7 @@
 .page-diamond {
   position: absolute;
   pointer-events: none;
-  z-index: 3;
+  z-index: 25;
 }
 
 .page-frame-outer {
@@ -1064,7 +1064,7 @@
 .stage-curtain-out-prev { animation: stageCurtainOutPrev 1.05s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 /* =====================================================
-   6. CONTINUOUS TOP-TO-BOTTOM SCROLL CASCADE (SLOW IN & OUT, ZERO FLASH)
+   6. CONTINUOUS TOP-TO-BOTTOM SCROLL CASCADE (SLOW IN & OUT, ZERO FLASH, NO BORDER OVERLAP)
    ===================================================== */
 .cascade-mode .scroll-reveal,
 .cascade-mode .scroll-stagger,
@@ -1078,155 +1078,106 @@
   animation: none !important;
 }
 
-.cascade-section {
+.cascade-scroll-window {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.88) 7%,
+    #000000 13%,
+    #000000 88%,
+    rgba(0, 0, 0, 0.88) 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.88) 7%,
+    #000000 13%,
+    #000000 88%,
+    rgba(0, 0, 0, 0.88) 94%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 639px) {
+  .cascade-mode section {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
+.cascade-flow-item {
   transition:
     opacity 1.45s cubic-bezier(0.16, 1, 0.3, 1),
     transform 1.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--cascade-stagger, 0ms);
   will-change: opacity, transform;
 }
 
-.cascade-section[data-flow='below'] {
+.cascade-flow-item[data-flow='below'] {
   opacity: 0;
-  transform: translate3d(0, 72px, 0) scale(0.95);
+  transform: translate3d(0, 48px, 0) scale(0.94);
 }
 
-.cascade-section[data-flow='peek-below'] {
-  opacity: 0.38;
-  transform: translate3d(0, 38px, 0) scale(0.975);
+.cascade-flow-item[data-flow='peek-below'] {
+  opacity: 0.36;
+  transform: translate3d(0, 24px, 0) scale(0.975);
 }
 
-.cascade-section[data-flow='center'] {
+.cascade-flow-item[data-flow='center'] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-.cascade-section[data-flow='peek-above'] {
-  opacity: 0.38;
-  transform: translate3d(0, -34px, 0) scale(0.975);
+.cascade-flow-item[data-flow='peek-above'] {
+  opacity: 0.34;
+  transform: translate3d(0, -24px, 0) scale(0.97);
+  transition-delay: 0ms;
 }
 
-.cascade-section[data-flow='above'] {
+.cascade-flow-item[data-flow='above'] {
   opacity: 0;
-  transform: translate3d(0, -68px, 0) scale(0.95);
+  transform: translate3d(0, -44px, 0) scale(0.94);
+  transition-delay: 0ms;
 }
 
-/* Slow, staggered CSS transition for cards, text, and icons inside Scroll Cascade */
-.cascade-section .scroll-reveal,
-.cascade-section .scroll-stagger,
-.cascade-section .scroll-stagger-right,
-.cascade-section .ink-seq-1,
-.cascade-section .ink-seq-2,
-.cascade-section .ink-seq-3,
-.cascade-section .ink-seq-4,
-.cascade-section section .editorial-sheet:not(.gallery-tile),
-.cascade-section section svg {
+.cascade-flow-item svg {
   transition:
-    opacity 1.35s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 1.35s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.cascade-section[data-flow='below'] .scroll-reveal,
-.cascade-section[data-flow='below'] .scroll-stagger,
-.cascade-section[data-flow='below'] .scroll-stagger-right,
-.cascade-section[data-flow='below'] .ink-seq-1,
-.cascade-section[data-flow='below'] .ink-seq-2,
-.cascade-section[data-flow='below'] .ink-seq-3,
-.cascade-section[data-flow='below'] .ink-seq-4,
-.cascade-section[data-flow='peek-below'] .scroll-reveal,
-.cascade-section[data-flow='peek-below'] .scroll-stagger,
-.cascade-section[data-flow='peek-below'] .scroll-stagger-right,
-.cascade-section[data-flow='peek-below'] .ink-seq-1,
-.cascade-section[data-flow='peek-below'] .ink-seq-2,
-.cascade-section[data-flow='peek-below'] .ink-seq-3,
-.cascade-section[data-flow='peek-below'] .ink-seq-4 {
-  opacity: 0.15;
-  transform: translate3d(0, 28px, 0);
+.cascade-flow-item[data-flow='below'] svg,
+.cascade-flow-item[data-flow='peek-below'] svg {
+  opacity: 0.25;
+  transform: scale(0.68) translate3d(0, 10px, 0);
 }
 
-.cascade-section[data-flow='below'] section .editorial-sheet:not(.gallery-tile),
-.cascade-section[data-flow='peek-below'] section .editorial-sheet:not(.gallery-tile) {
-  opacity: 0.12;
-  transform: translate3d(0, 38px, 0) scale(0.94);
-}
-
-.cascade-section[data-flow='below'] section svg,
-.cascade-section[data-flow='peek-below'] section svg {
-  opacity: 0.15;
-  transform: scale(0.68) translate3d(0, 12px, 0);
-}
-
-.cascade-section[data-flow='peek-above'] .scroll-reveal,
-.cascade-section[data-flow='peek-above'] .scroll-stagger,
-.cascade-section[data-flow='peek-above'] .scroll-stagger-right,
-.cascade-section[data-flow='peek-above'] .ink-seq-1,
-.cascade-section[data-flow='peek-above'] .ink-seq-2,
-.cascade-section[data-flow='peek-above'] .ink-seq-3,
-.cascade-section[data-flow='peek-above'] .ink-seq-4,
-.cascade-section[data-flow='above'] .scroll-reveal,
-.cascade-section[data-flow='above'] .scroll-stagger,
-.cascade-section[data-flow='above'] .scroll-stagger-right,
-.cascade-section[data-flow='above'] .ink-seq-1,
-.cascade-section[data-flow='above'] .ink-seq-2,
-.cascade-section[data-flow='above'] .ink-seq-3,
-.cascade-section[data-flow='above'] .ink-seq-4 {
-  opacity: 0.15;
-  transform: translate3d(0, -26px, 0);
-}
-
-.cascade-section[data-flow='peek-above'] .editorial-sheet:not(.gallery-tile),
-.cascade-section[data-flow='above'] .editorial-sheet:not(.gallery-tile) {
-  opacity: 0.12;
-  transform: translate3d(0, -32px, 0) scale(0.95);
-}
-
-.cascade-section[data-flow='peek-above'] section svg,
-.cascade-section[data-flow='above'] section svg {
-  opacity: 0.2;
-  transform: scale(0.8) translate3d(0, -14px, 0);
-}
-
-.cascade-section[data-flow='center'] .scroll-reveal {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 80ms;
-}
-
-.cascade-section[data-flow='center'] .scroll-stagger,
-.cascade-section[data-flow='center'] .ink-seq-1 {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 180ms;
-}
-
-.cascade-section[data-flow='center'] .scroll-stagger-right,
-.cascade-section[data-flow='center'] .ink-seq-2 {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 280ms;
-}
-
-.cascade-section[data-flow='center'] .ink-seq-3 {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 380ms;
-}
-
-.cascade-section[data-flow='center'] .ink-seq-4 {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition-delay: 480ms;
-}
-
-.cascade-section[data-flow='center'] section .editorial-sheet:not(.gallery-tile) {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition-delay: 220ms;
-}
-
-.cascade-section[data-flow='center'] section svg {
+.cascade-flow-item[data-flow='center'] svg {
   opacity: 1;
   transform: scale(1) translate3d(0, 0, 0);
-  transition-delay: 340ms;
+  transition-delay: calc(var(--cascade-stagger, 0ms) + 180ms);
+}
+
+.cascade-flow-item[data-flow='peek-above'] svg,
+.cascade-flow-item[data-flow='above'] svg {
+  opacity: 0.2;
+  transform: scale(0.8) translate3d(0, -10px, 0);
+  transition-delay: 0ms;
+}
+
+.cascade-flow-item[data-flow='below'] .gallery-tile-img,
+.cascade-flow-item[data-flow='peek-below'] .gallery-tile-img {
+  transform: scale(1.13);
+}
+
+.cascade-flow-item[data-flow='center'] .gallery-tile-img {
+  transform: scale(1);
+  transition-delay: calc(var(--cascade-stagger, 0ms) + 140ms);
+}
+
+.cascade-flow-item[data-flow='center']:hover .gallery-tile-img {
+  transform: scale(1.06);
 }
 
 /* =====================================================
@@ -1378,7 +1329,8 @@
   .animate-orb-b {
     animation: none !important;
   }
-  .cascade-section,
+  .cascade-flow-item,
+  .cascade-flow-item svg,
   .gallery-tile,
   .gallery-tile-img {
     transition: none !important;

@@ -7,12 +7,14 @@ interface GallerySectionProps {
   babyNickname: string;
   items: GalleryItem[];
   isExiting?: boolean;
+  cascadeMode?: boolean;
 }
 
 export const GallerySection: React.FC<GallerySectionProps> = ({
   babyNickname,
   items,
   isExiting = false,
+  cascadeMode = false,
 }) => {
   const tileRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [shownIds, setShownIds] = useState<Record<string, boolean>>({});
@@ -24,9 +26,9 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   const safeIdx = count > 0 ? selectedIdx % count : 0;
   const currentPhoto = count > 0 ? items[safeIdx] : null;
 
-  // Observe every gallery card individually so scrolling reveals photos one-by-one as they enter
+  // Observe every gallery card individually in paged modes; in cascadeMode CascadeSection drives [data-flow]
   useEffect(() => {
-    if (isExiting) {
+    if (isExiting || cascadeMode) {
       const all: Record<string, boolean> = {};
       for (const item of items) all[item.id] = true;
       setShownIds(all);
@@ -78,7 +80,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       observer.disconnect();
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [items, isExiting]);
+  }, [items, isExiting, cascadeMode]);
 
   const goPrev = () => {
     if (count <= 1) return;
@@ -144,7 +146,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       {/* Unified All-in-One-Page Gallery Grid (Zero Sliders, Individual Scroll/Stagger Transitions) */}
       <div className={`grid ${gridClass} gap-3 sm:gap-4 w-full`}>
         {items.map((item, idx) => {
-          const isShown = isExiting || Boolean(shownIds[item.id]);
+          const isShown = isExiting || cascadeMode || Boolean(shownIds[item.id]);
           return (
             <button
               key={item.id}
@@ -159,7 +161,9 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                 setLightboxOpen(true);
               }}
               aria-label={`Perbesar foto ${idx + 1}: ${item.caption}`}
-              className="gallery-tile group relative rounded-[20px] sm:rounded-[24px] overflow-hidden text-left editorial-sheet p-1.5 sm:p-2 cursor-pointer border border-t-accent/30 hover:border-t-accent/70 hover:shadow-xl"
+              className={`${
+                cascadeMode ? '' : 'gallery-tile '
+              }group relative rounded-[20px] sm:rounded-[24px] overflow-hidden text-left editorial-sheet p-1.5 sm:p-2 cursor-pointer border border-t-accent/30 hover:border-t-accent/70 hover:shadow-xl`}
             >
               <div className="relative aspect-[4/4.2] sm:aspect-[4/3.8] rounded-[15px] sm:rounded-[18px] overflow-hidden bg-t-bg-alt">
                 <img
