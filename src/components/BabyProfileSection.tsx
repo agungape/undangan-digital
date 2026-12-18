@@ -60,7 +60,7 @@ export const BabyProfileSection: React.FC<BabyProfileSectionProps> = ({ data, gu
               className={`${getHeadingFontClass(
                 data.appearance.headingStyle,
                 'hero'
-              )} ink-seq-2 foil-text leading-none pb-1`}
+              )} ink-seq-2 foil-text leading-[1.15] pb-1.5`}
             >
               {data.baby.nickname}
             </h1>

@@ -671,7 +671,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             className={`${getHeadingFontClass(
               data.appearance.headingStyle,
               'cover'
-            )} foil-text leading-none text-4xl! pt-0.5 pb-0.5`}
+            )} foil-text leading-[1.15] text-4xl! pt-0.5 pb-1`}
           >
             {data.baby.nickname || 'Nama Bayi'}
           </p>
@@ -1489,13 +1489,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           id: 'script',
                           label: 'Script Elegan',
                           sample: data.baby.nickname || 'Aisyah',
-                          cls: 'font-script text-3xl',
+                          cls: 'font-script font-semibold text-3xl leading-[1.2]',
                         },
                         {
                           id: 'serif',
                           label: 'Royal Serif',
                           sample: data.baby.nickname || 'Aisyah',
-                          cls: 'font-serif italic font-semibold text-2xl',
+                          cls: 'font-royal italic font-semibold text-2xl',
                         },
                         {
                           id: 'modern',

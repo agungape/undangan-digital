@@ -106,7 +106,7 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
               className={`${getHeadingFontClass(
                 data.appearance.headingStyle,
                 'cover'
-              )} foil-text leading-none pt-1`}
+              )} foil-text leading-[1.15] pt-1 pb-1.5`}
             >
               {data.baby.nickname}
             </h1>

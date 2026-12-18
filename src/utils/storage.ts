@@ -297,8 +297,8 @@ export function buildGuestInvitationUrl(guestName: string, sessionLabel?: string
 export function getHeadingFontClass(style: HeadingFontStyle, size: 'cover' | 'hero' = 'cover'): string {
   if (style === 'serif') {
     return size === 'hero'
-      ? 'font-serif italic font-semibold text-4xl sm:text-5xl md:text-6xl'
-      : 'font-serif italic font-semibold text-4xl sm:text-5xl';
+      ? 'font-royal italic font-semibold text-4xl sm:text-5xl md:text-6xl'
+      : 'font-royal italic font-semibold text-4xl sm:text-5xl';
   }
   if (style === 'modern') {
     return size === 'hero'
@@ -306,6 +306,6 @@ export function getHeadingFontClass(style: HeadingFontStyle, size: 'cover' | 'he
       : 'font-sans font-semibold tracking-wide text-3xl sm:text-4xl';
   }
   return size === 'hero'
-    ? 'font-script text-5xl sm:text-6xl md:text-7xl'
-    : 'font-script text-5xl sm:text-6xl';
+    ? 'font-script font-semibold text-5xl sm:text-6xl md:text-[4.25rem]'
+    : 'font-script font-semibold text-[2.75rem] sm:text-5xl md:text-[3.5rem]';
 }

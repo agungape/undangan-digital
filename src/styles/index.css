@@ -230,7 +230,8 @@
 @theme inline {
   --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
   --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  --font-script: "Alex Brush", cursive;
+  --font-royal: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-script: "Dancing Script", cursive;
   --font-arabic: "Amiri", "Traditional Arabic", serif;
 
   --color-t-bg: var(--t-bg);

@@ -139,7 +139,7 @@ export const ThemeCatalogPage: React.FC<ThemeCatalogPageProps> = ({
                         Walimatul Aqiqah
                       </p>
                       <p
-                        className="font-script text-3xl leading-none"
+                        className="font-script font-semibold text-3xl leading-[1.2] pb-0.5"
                         style={{
                           color: theme.swatches.primaryDark,
                         }}
