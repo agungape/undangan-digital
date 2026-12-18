@@ -2,9 +2,7 @@
 declare(strict_types=1);
 
 header('Content-Type: text/html; charset=utf-8');
-header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
-header('Pragma: no-cache');
-header('Expires: 0');
+header('Cache-Control: no-cache, must-revalidate, max-age=0');
 header('X-LiteSpeed-Cache-Control: no-cache');
 
 function escHtml(string $value): string
@@ -256,6 +254,24 @@ if (substr($imagePath, 0, 7) === 'http://' || substr($imagePath, 0, 8) === 'http
     $ogImage = $origin !== '' ? ($origin . $normalizedPath) : $normalizedPath;
 }
 
+$ogImageType = 'image/jpeg';
+$ogImageWidth = '720';
+$ogImageHeight = '960';
+$imageUrlPath = (string) parse_url($imagePath, PHP_URL_PATH);
+if ($imageUrlPath !== '') {
+    $localImageCandidate = __DIR__ . '/' . ltrim($imageUrlPath, '/');
+    if (is_file($localImageCandidate) && function_exists('getimagesize')) {
+        $imgInfo = @getimagesize($localImageCandidate);
+        if (is_array($imgInfo) && !empty($imgInfo[0]) && !empty($imgInfo[1])) {
+            $ogImageWidth = (string) (int) $imgInfo[0];
+            $ogImageHeight = (string) (int) $imgInfo[1];
+            if (!empty($imgInfo['mime']) && is_string($imgInfo['mime'])) {
+                $ogImageType = $imgInfo['mime'];
+            }
+        }
+    }
+}
+
 $html = replaceTitleTag($html, $pageTitle);
 $html = replaceMetaByAttr($html, 'name', 'color-scheme', $colorScheme);
 $html = replaceMetaByAttr($html, 'name', 'theme-color', $themeColor);
@@ -263,6 +279,10 @@ $html = replaceMetaByAttr($html, 'name', 'description', $pageDescription);
 $html = replaceMetaByAttr($html, 'property', 'og:title', $pageTitle);
 $html = replaceMetaByAttr($html, 'property', 'og:description', $pageDescription);
 $html = replaceMetaByAttr($html, 'property', 'og:image', $ogImage);
+$html = replaceMetaByAttr($html, 'property', 'og:image:secure_url', $ogImage);
+$html = replaceMetaByAttr($html, 'property', 'og:image:type', $ogImageType);
+$html = replaceMetaByAttr($html, 'property', 'og:image:width', $ogImageWidth);
+$html = replaceMetaByAttr($html, 'property', 'og:image:height', $ogImageHeight);
 $html = replaceMetaByAttr($html, 'property', 'og:url', $pageUrl);
 $html = replaceMetaByAttr($html, 'name', 'twitter:title', $pageTitle);
 $html = replaceMetaByAttr($html, 'name', 'twitter:description', $pageDescription);
