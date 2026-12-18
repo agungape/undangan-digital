@@ -130,6 +130,7 @@ export const App: React.FC = () => {
   const activeAdminPinRef = useRef<string>('');
   const latestDataRef = useRef<InvitationData>(data);
   const saveDebounceTimerRef = useRef<number | null>(null);
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
 
   const [isAdminPage, setIsAdminPage] = useState<boolean>(initialUrl.isAdmin);
   const [isCatalogPage, setIsCatalogPage] = useState<boolean>(initialUrl.isCatalog);
@@ -287,6 +288,30 @@ export const App: React.FC = () => {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', displayData.appearance.themeId);
   }, [displayData.appearance.themeId]);
+
+  // Preload & pre-decode portrait and gallery photos in background so entering Gallery is instant with zero lag
+  useEffect(() => {
+    if (isAdminPage || isCatalogPage) return;
+    const urls = [
+      displayData.baby.photoUrl,
+      ...displayData.gallery.slice(0, 12).map((item) => item.imageUrl),
+    ].filter(Boolean);
+
+    const timer = window.setTimeout(() => {
+      for (const url of urls) {
+        if (preloadedUrlsRef.current.has(url)) continue;
+        preloadedUrlsRef.current.add(url);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+        if (typeof img.decode === 'function') {
+          void img.decode().catch(() => {});
+        }
+      }
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [displayData.baby.photoUrl, displayData.gallery, isAdminPage, isCatalogPage]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -1009,16 +1034,16 @@ export const App: React.FC = () => {
           }}
         />
 
-        {/* Diffuse Parallax Daylight Washes (Pure Radial Gradient without heavy blur filter raster flash!) */}
+        {/* Diffuse Parallax Daylight Washes (Pure Radial Gradient, no infinite idle repaint loop) */}
         <div
-          className="animate-orb-a absolute -top-36 -left-32 w-[38rem] h-[38rem] rounded-full opacity-55 transition-transform duration-[1300ms] ease-out"
+          className="absolute -top-36 -left-32 w-[38rem] h-[38rem] rounded-full opacity-55 transition-transform duration-[1300ms] ease-out"
           style={{
             background: 'radial-gradient(circle, var(--t-glow-a) 0%, transparent 68%)',
             transform: `translate3d(${safeActiveIndex * 24}px, ${safeActiveIndex * 18}px, 0)`,
           }}
         />
         <div
-          className="animate-orb-b absolute -bottom-36 -right-32 w-[40rem] h-[40rem] rounded-full opacity-52 transition-transform duration-[1300ms] ease-out"
+          className="absolute -bottom-36 -right-32 w-[40rem] h-[40rem] rounded-full opacity-52 transition-transform duration-[1300ms] ease-out"
           style={{
             background: 'radial-gradient(circle, var(--t-glow-b) 0%, transparent 68%)',
             transform: `translate3d(${safeActiveIndex * -26}px, ${safeActiveIndex * -16}px, 0)`,

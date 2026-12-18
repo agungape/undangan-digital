@@ -171,7 +171,6 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                   alt={item.caption}
                   loading="eager"
                   decoding="async"
-                  style={{ transitionDelay: isShown && !isExiting ? '140ms' : '0ms' }}
                   className="gallery-tile-img w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-black/15 to-transparent" />

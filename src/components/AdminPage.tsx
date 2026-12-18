@@ -84,7 +84,7 @@ interface CompressedImageResult {
   dataUrl: string;
 }
 
-function compressImageFile(file: File, maxDimension = 960): Promise<CompressedImageResult> {
+function compressImageFile(file: File, maxDimension = 800): Promise<CompressedImageResult> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -102,7 +102,7 @@ function compressImageFile(file: File, maxDimension = 960): Promise<CompressedIm
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
         canvas.toBlob(
           (blob) => {
             if (!blob) {
@@ -112,7 +112,7 @@ function compressImageFile(file: File, maxDimension = 960): Promise<CompressedIm
             resolve({ blob, dataUrl });
           },
           'image/jpeg',
-          0.84
+          0.78
         );
       };
       img.onerror = () => reject(new Error('Failed to load image'));
@@ -291,7 +291,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     if (!file) return;
     setIsUploadingMedia(true);
     try {
-      const result = await uploadCompressedImageToHost(file, 960);
+      const result = await uploadCompressedImageToHost(file, 800);
       if (!result.url) {
         showToast(result.error || 'Gagal mengunggah foto bayi ke server.');
         return;
@@ -320,7 +320,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     try {
       const results = await Promise.all(
         files.map(async (file, i) => {
-          const uploaded = await uploadCompressedImageToHost(file, 900);
+          const uploaded = await uploadCompressedImageToHost(file, 720);
           return { uploaded, i };
         })
       );

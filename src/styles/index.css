@@ -333,14 +333,14 @@
   background: linear-gradient(165deg, var(--t-glass-strong) 0%, var(--t-glass) 100%);
   border: 1px solid var(--t-glass-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 236, 200, 0.18),
-    0 26px 56px -28px var(--t-shadow);
+    inset 0 1px 0 rgba(255, 236, 200, 0.14),
+    0 14px 28px -16px var(--t-shadow);
 }
 
 [data-theme="ivory"] .editorial-sheet {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 22px 48px -24px var(--t-shadow);
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 12px 26px -14px var(--t-shadow);
 }
 
 .editorial-btn-primary {
@@ -584,7 +584,13 @@
 }
 
 .silk-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(160, 140, 100, 0.015) 0px,
+    rgba(160, 140, 100, 0.015) 1px,
+    transparent 1px,
+    transparent 4px
+  );
 }
 
 @keyframes slowOrbitSpin {
@@ -1083,7 +1089,6 @@
     opacity 1.75s cubic-bezier(0.16, 1, 0.3, 1),
     transform 1.75s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--cascade-stagger, 0ms);
-  will-change: opacity, transform;
 }
 
 .cascade-flow-item[data-flow='below'] {
@@ -1138,18 +1143,8 @@
   transition-delay: 0ms;
 }
 
-.cascade-flow-item[data-flow='below'] .gallery-tile-img,
-.cascade-flow-item[data-flow='peek-below'] .gallery-tile-img {
-  transform: scale(1.13);
-}
-
-.cascade-flow-item[data-flow='center'] .gallery-tile-img {
-  transform: scale(1);
-  transition-delay: calc(var(--cascade-stagger, 0ms) + 140ms);
-}
-
 .cascade-flow-item[data-flow='center']:hover .gallery-tile-img {
-  transform: scale(1.06);
+  transform: scale(1.04);
 }
 
 /* =====================================================
@@ -1198,9 +1193,8 @@
   transition:
     opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1),
     transform 1.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.4s ease,
-    border-color 0.4s ease;
-  will-change: opacity, transform;
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
 }
 
 .gallery-tile[data-shown='false'] {
@@ -1214,19 +1208,11 @@
 }
 
 .gallery-tile-img {
-  transition: transform 1.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.gallery-tile[data-shown='false'] .gallery-tile-img {
-  transform: scale(1.13);
-}
-
-.gallery-tile[data-shown='true'] .gallery-tile-img {
-  transform: scale(1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gallery-tile[data-shown='true']:hover .gallery-tile-img {
-  transform: scale(1.06);
+  transform: scale(1.04);
 }
 
 /* Unified Editorial Entrance (used cleanly on initial Cover opening & paged mode) */
