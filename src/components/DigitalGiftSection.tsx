@@ -45,19 +45,19 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
   const longestParentLen = Math.max(fatherLine.length, motherLine.length);
   const parentFontSizeClass =
     longestParentLen > 42
-      ? 'text-[clamp(0.66rem,2.55vw,1.05rem)]'
+      ? 'text-[clamp(0.78rem,2.9vw,1.2rem)]'
       : longestParentLen > 34
-        ? 'text-[clamp(0.74rem,2.9vw,1.125rem)]'
+        ? 'text-[clamp(0.88rem,3.4vw,1.3rem)]'
         : longestParentLen > 24
-          ? 'text-[clamp(0.84rem,3.4vw,1.25rem)]'
-          : 'text-[clamp(0.95rem,4vw,1.375rem)]';
+          ? 'text-[clamp(0.98rem,3.9vw,1.425rem)]'
+          : 'text-[clamp(1.1rem,4.5vw,1.55rem)]';
 
   const renderParentsBlock = (extraClassName = '') => (
     <div
       className={`font-serif font-semibold text-t-ink leading-snug space-y-0.5 max-w-full ${parentFontSizeClass} ${extraClassName}`}
     >
       <p className="whitespace-nowrap">{fatherLine}</p>
-      <p className="text-xs sm:text-sm font-normal italic text-t-accent-dark">&amp;</p>
+      <p className="text-[11px] sm:text-xs font-normal italic text-t-accent-dark">&amp;</p>
       <p className="whitespace-nowrap">{motherLine}</p>
     </div>
   );
@@ -95,7 +95,7 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
         </div>
 
         {/* Balanced Stationery Closing Card */}
-        <div className="scroll-stagger editorial-sheet rounded-[24px] sm:rounded-[28px] px-4 py-7 sm:px-10 sm:py-9 w-full space-y-4">
+        <div className="scroll-stagger editorial-sheet rounded-[24px] sm:rounded-[28px] px-3 py-7 sm:px-10 sm:py-9 w-full space-y-4">
           <div className="flex items-center justify-center gap-3 opacity-80" aria-hidden="true">
             <span className="hairline-divider w-14 sm:w-20" />
             <span className="w-2 h-2 rotate-45 bg-t-accent shrink-0" />
@@ -114,7 +114,7 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
           <div className="hairline-divider max-w-[160px] mx-auto" />
 
           <div className="space-y-1.5 pt-0.5">
-            <p className="text-[10px] uppercase tracking-[0.26em] font-semibold text-t-accent-dark">
+            <p className="text-[8px] sm:text-[9px] uppercase tracking-[0.22em] font-medium text-t-accent-dark/85">
               Kami Yang Berbahagia
             </p>
             {renderParentsBlock()}
@@ -131,7 +131,7 @@ export const DigitalGiftSection: React.FC<DigitalGiftSectionProps> = ({
   }
 
   return (
-    <section className="px-6 sm:px-8 w-full max-w-xl mx-auto flex flex-col justify-center gap-4 sm:gap-6 text-center">
+    <section className="px-4 sm:px-8 w-full max-w-2xl mx-auto flex flex-col justify-center gap-4 sm:gap-6 text-center">
       {/* Clean Editorial Gift Switcher */}
       <div className="scroll-reveal space-y-4">
           <div className="space-y-1">

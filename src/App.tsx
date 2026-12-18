@@ -153,9 +153,6 @@ export const App: React.FC = () => {
   const [pointerGlow, setPointerGlow] = useState<{ x: number; y: number }>({ x: 50, y: 35 });
 
 
-  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
-  const [isAutoScrolling, setIsAutoScrolling] = useState<boolean>(false);
-
   const isTransitioningRef = useRef<boolean>(false);
   const transitionTimerRef = useRef<number | null>(null);
   const activeLayerRef = useRef<HTMLDivElement | null>(null);
@@ -164,8 +161,6 @@ export const App: React.FC = () => {
   const lastInteractionAtRef = useRef<number>(0);
   const isTouchActiveRef = useRef<boolean>(false);
   const autoVirtualTopRef = useRef<number>(0);
-  const isAutoScrollingRef = useRef<boolean>(false);
-  const resumeAutoImmediatelyRef = useRef<boolean>(false);
   const safeActiveIndexRef = useRef<number>(0);
   const totalPagesRef = useRef<number>(0);
   const switchPageRef = useRef<(idx: number) => void>(() => {});
@@ -478,11 +473,7 @@ export const App: React.FC = () => {
 
   // Smart idle auto-scroll: when guest is not scrolling/interacting, gently glides through the invitation
   useEffect(() => {
-    if (!isOpened || isAdminPage || isCatalogPage || isAutoScrollPaused) {
-      if (isAutoScrollingRef.current) {
-        isAutoScrollingRef.current = false;
-        setIsAutoScrolling(false);
-      }
+    if (!isOpened || isAdminPage || isCatalogPage) {
       return;
     }
 
@@ -493,55 +484,36 @@ export const App: React.FC = () => {
 
     let rafId = 0;
     let prevTs = performance.now();
-    lastInteractionAtRef.current = resumeAutoImmediatelyRef.current
-      ? prevTs - (IDLE_RESUME_MS - 350)
-      : prevTs;
-    resumeAutoImmediatelyRef.current = false;
+    lastInteractionAtRef.current = prevTs;
     let lastPageIdx = safeActiveIndexRef.current;
-    let pageSettledAt = lastInteractionAtRef.current;
+    let pageSettledAt = prevTs;
 
-    const setScrollingFlag = (active: boolean) => {
-      if (isAutoScrollingRef.current !== active) {
-        isAutoScrollingRef.current = active;
-        setIsAutoScrolling(active);
-      }
-    };
-
-    const isAutoToggleTarget = (target: EventTarget | null) =>
-      target instanceof Element && Boolean(target.closest('[data-autoscroll-toggle="true"]'));
-
-    const markUserActivity = (target: EventTarget | null) => {
-      if (isAutoToggleTarget(target)) return;
+    const markUserActivity = () => {
       const now = performance.now();
       lastInteractionAtRef.current = now;
       pageSettledAt = now;
-      setScrollingFlag(false);
     };
 
-    const onWheel = (e: WheelEvent) => markUserActivity(e.target);
-    const onTouchStart = (e: TouchEvent) => {
-      if (!isAutoToggleTarget(e.target)) {
-        isTouchActiveRef.current = true;
-      }
-      markUserActivity(e.target);
+    const onWheel = () => markUserActivity();
+    const onTouchStart = () => {
+      isTouchActiveRef.current = true;
+      markUserActivity();
     };
     const onTouchEnd = () => {
       isTouchActiveRef.current = false;
-      const now = performance.now();
-      lastInteractionAtRef.current = now;
-      pageSettledAt = now;
+      markUserActivity();
     };
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== 'touch') {
-        markUserActivity(e.target);
+        markUserActivity();
       }
     };
-    const onKeyDown = (e: KeyboardEvent) => markUserActivity(e.target);
+    const onKeyDown = () => markUserActivity();
     const onFocusIn = (e: FocusEvent) => {
       const el = e.target as HTMLElement | null;
       const tag = el?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'IFRAME') {
-        markUserActivity(el);
+        markUserActivity();
       }
     };
 
@@ -589,7 +561,6 @@ export const App: React.FC = () => {
         } else if (!isScrollCascade && activeLayerRef.current) {
           autoVirtualTopRef.current = activeLayerRef.current.scrollTop;
         }
-        setScrollingFlag(false);
         rafId = window.requestAnimationFrame(tick);
         return;
       }
@@ -600,7 +571,6 @@ export const App: React.FC = () => {
         } else if (!isScrollCascade && activeLayerRef.current) {
           autoVirtualTopRef.current = activeLayerRef.current.scrollTop;
         }
-        setScrollingFlag(false);
         rafId = window.requestAnimationFrame(tick);
         return;
       }
@@ -618,9 +588,6 @@ export const App: React.FC = () => {
               autoVirtualTopRef.current + (CASCADE_PX_PER_SEC * dt) / 1000
             );
             scroller.scrollTop = autoVirtualTopRef.current;
-            setScrollingFlag(true);
-          } else {
-            setScrollingFlag(false);
           }
         }
       } else {
@@ -638,9 +605,7 @@ export const App: React.FC = () => {
             );
             layer.scrollTop = autoVirtualTopRef.current;
             pageSettledAt = now;
-            setScrollingFlag(true);
           } else if (currIdx < total - 1) {
-            setScrollingFlag(true);
             const dwellRequired = maxInner > 6 ? 2200 : PAGED_DWELL_MS;
             if (
               now - pageSettledAt >= dwellRequired &&
@@ -650,8 +615,6 @@ export const App: React.FC = () => {
               lastInteractionAtRef.current = now;
               switchPageRef.current(currIdx + 1);
             }
-          } else {
-            setScrollingFlag(false);
           }
         }
       }
@@ -671,7 +634,7 @@ export const App: React.FC = () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('focusin', onFocusIn);
     };
-  }, [isOpened, isAdminPage, isCatalogPage, isScrollCascade, isAutoScrollPaused]);
+  }, [isOpened, isAdminPage, isCatalogPage, isScrollCascade]);
 
   // Keyboard navigation (disabled while gallery lightbox modal is open or in continuous vertical scroll)
   useEffect(() => {
@@ -855,16 +818,6 @@ export const App: React.FC = () => {
   const handleToggleMusic = async () => {
     const playing = await ambientMusic.toggle();
     setIsMusicPlaying(playing);
-  };
-
-  const handleToggleAutoScroll = () => {
-    setIsAutoScrollPaused((prev) => {
-      const next = !prev;
-      if (!next) {
-        resumeAutoImmediatelyRef.current = true;
-      }
-      return next;
-    });
   };
 
   const persistSettingsToServer = useCallback(
@@ -1403,9 +1356,6 @@ export const App: React.FC = () => {
         musicTitle={displayData.music.title}
         isMusicPlaying={isMusicPlaying}
         onToggleMusic={handleToggleMusic}
-        isAutoScrollPaused={isAutoScrollPaused}
-        isAutoScrolling={isAutoScrolling}
-        onToggleAutoScroll={handleToggleAutoScroll}
       />
 
       {/* Customer Live Theme Preview Switcher (Hanya muncul di mode ?tema=... / ?preview=1) */}
