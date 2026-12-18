@@ -54,7 +54,7 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
       }`}
       aria-hidden={isOpen}
     >
-      {/* LEFT ENVELOPE LEAF — Haute-Couture Stationery Door with Corner Gold Filigree */}
+      {/* LEFT ENVELOPE LEAF */}
       <div
         className={`absolute inset-y-0 left-0 w-1/2 overflow-hidden transition-transform duration-[1250ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           doorsParted ? '-translate-x-full shadow-[16px_0_52px_rgba(0,0,0,0.45)]' : 'translate-x-0'
@@ -62,25 +62,11 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
       >
         <div className="absolute inset-y-0 left-0 w-[200%] envelope-door-surface pointer-events-none">
           <div className="absolute inset-0 silk-grain" />
-          {/* Subtle top envelope flap fold line spanning seamlessly across full 100% */}
-          <svg
-            viewBox="0 0 1000 220"
-            preserveAspectRatio="none"
-            className="w-full h-24 sm:h-32 opacity-30 text-t-accent"
-            aria-hidden="true"
-          >
-            <path
-              d="M0 0 L500 185 L1000 0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.2"
-            />
-          </svg>
         </div>
-        <div className="absolute inset-3.5 sm:inset-7 border border-t-accent/45 border-r-0 rounded-l-2xl pointer-events-none" />
-        <div className="absolute inset-5.5 sm:inset-9 border border-t-accent/20 border-r-0 rounded-l-xl pointer-events-none" />
-        <EnvelopeCornerFiligree className="absolute top-3.5 left-3.5 sm:top-7 sm:left-7 w-10 h-10 sm:w-14 sm:h-14 text-t-accent pointer-events-none" />
-        <EnvelopeCornerFiligree className="absolute bottom-3.5 left-3.5 sm:bottom-7 sm:left-7 w-10 h-10 sm:w-14 sm:h-14 text-t-accent -scale-y-100 pointer-events-none" />
+        <div className="absolute top-4 bottom-4 left-4 right-0 sm:top-7 sm:bottom-7 sm:left-7 border border-t-accent/40 border-r-0 rounded-l-2xl pointer-events-none" />
+        <div className="absolute top-6 bottom-6 left-6 right-0 sm:top-9 sm:bottom-9 sm:left-9 border border-t-accent/18 border-r-0 rounded-l-xl pointer-events-none" />
+        <EnvelopeCornerFiligree className="absolute top-[28px] left-[28px] sm:top-[42px] sm:left-[42px] w-7 h-7 sm:w-9 sm:h-9 text-t-accent pointer-events-none" />
+        <EnvelopeCornerFiligree className="absolute bottom-[28px] left-[28px] sm:bottom-[42px] sm:left-[42px] w-7 h-7 sm:w-9 sm:h-9 text-t-accent -scale-y-100 pointer-events-none" />
       </div>
 
       {/* RIGHT ENVELOPE LEAF */}
@@ -91,49 +77,26 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
       >
         <div className="absolute inset-y-0 right-0 w-[200%] envelope-door-surface pointer-events-none">
           <div className="absolute inset-0 silk-grain" />
-          <svg
-            viewBox="0 0 1000 220"
-            preserveAspectRatio="none"
-            className="w-full h-24 sm:h-32 opacity-30 text-t-accent"
-            aria-hidden="true"
-          >
-            <path
-              d="M0 0 L500 185 L1000 0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.2"
-            />
-          </svg>
         </div>
-        <div className="absolute inset-3.5 sm:inset-7 border border-t-accent/45 border-l-0 rounded-r-2xl pointer-events-none" />
-        <div className="absolute inset-5.5 sm:inset-9 border border-t-accent/20 border-l-0 rounded-r-xl pointer-events-none" />
-        <EnvelopeCornerFiligree className="absolute top-3.5 right-3.5 sm:top-7 sm:right-7 w-10 h-10 sm:w-14 sm:h-14 text-t-accent -scale-x-100 pointer-events-none" />
-        <EnvelopeCornerFiligree className="absolute bottom-3.5 right-3.5 sm:bottom-7 sm:right-7 w-10 h-10 sm:w-14 sm:h-14 text-t-accent scale-[-1] pointer-events-none" />
-      </div>
-
-      {/* Horizontal Silk Ribbon Band Anchoring the Central Wax Seal */}
-      <div
-        className={`pointer-events-none fixed inset-x-0 top-1/2 -translate-y-1/2 z-[6] transition-opacity duration-500 ${
-          doorsParted ? 'opacity-0' : 'opacity-100'
-        }`}
-        aria-hidden="true"
-      >
-        <div className="envelope-satin-ribbon w-full" />
+        <div className="absolute top-4 bottom-4 right-4 left-0 sm:top-7 sm:bottom-7 sm:right-7 border border-t-accent/40 border-l-0 rounded-r-2xl pointer-events-none" />
+        <div className="absolute top-6 bottom-6 right-6 left-0 sm:top-9 sm:bottom-9 sm:right-9 border border-t-accent/18 border-l-0 rounded-r-xl pointer-events-none" />
+        <EnvelopeCornerFiligree className="absolute top-[28px] right-[28px] sm:top-[42px] sm:right-[42px] w-7 h-7 sm:w-9 sm:h-9 text-t-accent -scale-x-100 pointer-events-none" />
+        <EnvelopeCornerFiligree className="absolute bottom-[28px] right-[28px] sm:bottom-[42px] sm:right-[42px] w-7 h-7 sm:w-9 sm:h-9 text-t-accent scale-[-1] pointer-events-none" />
       </div>
 
       {/* CENTER EDITORIAL LETTERPRESS OVERLAY & 3D WAX SEAL */}
       <div
-        className={`relative z-10 h-full w-full flex flex-col items-center justify-center px-6 sm:px-8 text-center transition-all duration-700 ease-out ${
+        className={`relative z-10 h-full w-full flex flex-col items-center justify-center px-8 sm:px-12 text-center transition-all duration-700 ease-out ${
           doorsParted ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
         }`}
       >
-        <div className="max-w-md w-full flex flex-col items-center gap-5 sm:gap-6">
+        <div className="max-w-md w-full flex flex-col items-center gap-4 sm:gap-5">
           {/* Open Embossed Title Typography */}
           <div className="space-y-2">
             <p className="font-arabic text-xl sm:text-2xl font-bold text-t-accent-dark" dir="rtl">
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
             </p>
-            <EnvelopeCrownDivider className="w-40 h-4 mx-auto text-t-accent" />
+            <EnvelopeCrownDivider className="w-36 h-4 mx-auto text-t-accent" />
             <div className="pt-0.5">
               <span className="inline-block px-4 py-1 rounded-full bg-t-blush border border-t-accent/55 text-[10px] sm:text-xs uppercase tracking-[0.24em] font-bold text-t-primary-dark shadow-2xs">
                 {eventHeadline}
@@ -159,36 +122,43 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
             </p>
           </div>
 
-          {/* 3D INTERACTIVE WAX SEAL WITH PURE RADIAL HALO */}
-          <div className="flex flex-col items-center justify-center gap-3">
-            <div className="relative flex items-center justify-center">
-              <span
-                className="wax-ambient-glow absolute -inset-6 rounded-full pointer-events-none"
-                style={{
-                  background: 'radial-gradient(circle, var(--t-glow-b) 0%, transparent 68%)',
-                }}
-                aria-hidden="true"
-              />
-              <button
-                type="button"
-                onClick={handleTapSeal}
-                aria-label="Ketuk Segel Lilin untuk Membuka Undangan"
-                className="group relative w-22 h-22 sm:w-28 sm:h-28 rounded-full wax-seal-3d flex items-center justify-center hover:scale-[1.05] active:scale-95 transition-transform duration-300 cursor-pointer"
-              >
-                <WaxSealRoseSvg className="w-17 h-17 sm:w-22 sm:h-22 transition-transform duration-500 group-hover:rotate-6" />
-              </button>
+          {/* 3D INTERACTIVE WAX SEAL WITH PERFECTLY ALIGNED RIBBON ACCENTS */}
+          <div className="w-full pt-1 flex flex-col items-center justify-center gap-3">
+            <div className="w-full max-w-xs flex items-center justify-center gap-4">
+              <span className="envelope-satin-ribbon flex-1" aria-hidden="true" />
+              <div className="relative flex items-center justify-center shrink-0">
+                <span
+                  className="wax-ambient-glow absolute -inset-6 rounded-full pointer-events-none"
+                  style={{
+                    background: 'radial-gradient(circle, var(--t-glow-b) 0%, transparent 68%)',
+                  }}
+                  aria-hidden="true"
+                />
+                <button
+                  type="button"
+                  onClick={handleTapSeal}
+                  aria-label="Ketuk Segel Lilin untuk Membuka Undangan"
+                  className="group relative w-22 h-22 sm:w-28 sm:h-28 rounded-full wax-seal-3d flex items-center justify-center hover:scale-[1.05] active:scale-95 transition-transform duration-300 cursor-pointer"
+                >
+                  <WaxSealRoseSvg className="w-17 h-17 sm:w-22 sm:h-22 transition-transform duration-500 group-hover:rotate-6" />
+                </button>
+              </div>
+              <span className="envelope-satin-ribbon flex-1" aria-hidden="true" />
             </div>
+
             <button
               type="button"
               onClick={handleTapSeal}
-              className="px-4 py-1.5 rounded-full border border-t-accent/40 bg-t-bg/70 text-[10px] font-semibold uppercase tracking-[0.26em] text-t-primary-dark hover:border-t-accent transition cursor-pointer"
+              className="group inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-t-primary-dark hover:text-t-accent-dark transition cursor-pointer"
             >
-              Ketuk Segel Untuk Membuka
+              <span className="w-3 h-px bg-t-accent/65 transition-all group-hover:w-5" />
+              <span>Ketuk Segel Untuk Membuka</span>
+              <span className="w-3 h-px bg-t-accent/65 transition-all group-hover:w-5" />
             </button>
           </div>
 
-          {/* Royal Gold-Framed Guest Nameplate Plaque */}
-          <div className="w-full max-w-xs sm:max-w-sm rounded-2xl border border-t-accent/40 bg-t-bg/75 px-5 py-3.5 shadow-[0_14px_34px_-18px_var(--t-shadow)] space-y-1">
+          {/* Royal Gold-Framed Guest Nameplate Plaque (Positioned comfortably lower) */}
+          <div className="mt-4 sm:mt-6 w-full max-w-xs sm:max-w-sm rounded-2xl border border-t-accent/38 bg-t-bg/85 px-6 py-4 shadow-[0_14px_34px_-18px_var(--t-shadow)] space-y-1.5">
             <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.26em] text-t-ink-subtle font-semibold">
               Kepada Yth. Bapak/Ibu/Saudara/i
             </p>
@@ -198,9 +168,10 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
             {sessionLabel && (
               <p className="text-xs font-semibold text-t-primary-dark pt-0.5">{sessionLabel}</p>
             )}
-            <div className="pt-1 flex items-center justify-center gap-2 text-[11px] font-medium text-t-ink-muted tracking-wide">
-              <span>{data.event.dateDisplay}</span>
-            </div>
+            <div className="hairline-divider max-w-[140px] mx-auto opacity-75" />
+            <p className="text-[11px] font-medium text-t-ink-muted tracking-wide">
+              {data.event.dateDisplay}
+            </p>
           </div>
         </div>
       </div>
